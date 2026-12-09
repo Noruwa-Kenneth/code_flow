@@ -1,0 +1,1 @@
+.reader-detect-row{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 12px;border-bottom:1px solid var(--line);background:#0e1218}.reader-detect-row .btn{padding:5px 8px;flex:none}.reader-detect-row span{color:var(--muted);font-size:9px;line-height:1.4}.mode-switch{flex-wrap:wrap;max-width:520px;justify-content:flex-end}

@@ -1,0 +1,35 @@
+{
+  "name": "code-flow",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "catalog:update": "node scripts/sync-webref-catalog.mjs",
+    "postinstall": "node scripts/copy-monaco-assets.mjs"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.28.5",
+    "@monaco-editor/react": "^4.7.0",
+    "@webref/css": "^8.8.1",
+    "@webref/elements": "^2.9.2",
+    "lucide-react": "^0.468.0",
+    "monaco-editor": "^0.58.0",
+    "motion": "^14.14.0",
+    "next": "^16.4.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/node": "^22.19.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^16.4.0",
+    "tailwindcss": "^4.1.17"
+  }
+}

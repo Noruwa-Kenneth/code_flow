@@ -1,0 +1,122 @@
+/* Keep the workspace in the viewport and scroll editor/activity panes internally. */
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body:has(.app-shell) {
+  overflow: hidden;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace {
+  min-height: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.editor-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-slot {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.right-column {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  grid-template-rows: minmax(235px, 0.9fr) minmax(300px, 1.1fr);
+  align-content: stretch;
+}
+
+.step-panel {
+  min-height: 235px;
+  overflow: hidden;
+}
+
+.step-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.preview-panel {
+  min-height: 300px;
+}
+
+.preview-frame-shell {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.inspectors,
+.inspect-panel,
+.inspect-content {
+  min-height: 0;
+}
+
+.inspect-panel {
+  overflow: hidden;
+}
+
+.inspect-content {
+  overscroll-behavior: contain;
+}
+
+.preview-frame-shell .preview-device-frame iframe.preview-fluid {
+  height: var(--preview-height) !important;
+}
+
+.viewport-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+
+@media (max-width: 950px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .workspace-splitter {
+    display: none;
+  }
+
+  .right-column {
+    grid-template-rows: minmax(210px, 0.9fr) minmax(260px, 1.1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .workspace {
+    grid-template-rows: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .right-column {
+    grid-template-rows: minmax(200px, 0.9fr) minmax(245px, 1.1fr);
+  }
+
+  .notice {
+    max-height: 54px;
+    overflow: auto;
+  }
+}
