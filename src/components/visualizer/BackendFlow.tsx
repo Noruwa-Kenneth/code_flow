@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Boxes, Globe2, Server } from "lucide-react";
 import type { BackendSnapshot } from "@/lib/trace";
-import type { BackendScenario } from "@/lib/backend-simulator";
+import type { BackendScenario } from "@/engines/backend/backend-simulator";
 
 const phaseProgress: Record<BackendSnapshot["phase"], number> = {
   setup: 0,
