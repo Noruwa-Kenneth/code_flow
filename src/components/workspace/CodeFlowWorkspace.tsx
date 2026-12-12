@@ -1818,7 +1818,10 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
           <div className="mb-5">
             <p className="text-xs font-bold uppercase tracking-[.14em] text-[#b8f27c]">HTML + CSS + JavaScript course</p>
             <h2 id="html-lessons-title" className="mt-2 text-xl font-bold text-white">Choose a lesson to load into the engine</h2>
-            <a href="/lesson/understanding-the-web" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#b8f27c]/40 bg-[#b8f27c]/10 px-3 py-2 text-xs font-semibold text-[#b8f27c] transition hover:bg-[#b8f27c]/20">Open interactive first lesson <span aria-hidden="true">→</span></a>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href="/lesson/understanding-the-web" className="inline-flex items-center gap-2 rounded-lg border border-[#b8f27c]/40 bg-[#b8f27c]/10 px-3 py-2 text-xs font-semibold text-[#b8f27c] transition hover:bg-[#b8f27c]/20">Open lesson 1 · Understanding the Web and HTML <span aria-hidden="true">→</span></a>
+              <a href="/lesson/creating-your-first-web-document" className="inline-flex items-center gap-2 rounded-lg border border-[#b8f27c]/40 bg-[#b8f27c]/10 px-3 py-2 text-xs font-semibold text-[#b8f27c] transition hover:bg-[#b8f27c]/20">Open lesson 2 · Creating Your First Web Document <span aria-hidden="true">→</span></a>
+            </div>
             <p className="mt-2 text-sm leading-6 text-[#94A3B8]">Selecting a topic loads an editable example into the Web editor. Press Explain web snippet, then step through its explanation and preview.</p>
           </div>
           <div className="grid gap-3 lg:grid-cols-2">
