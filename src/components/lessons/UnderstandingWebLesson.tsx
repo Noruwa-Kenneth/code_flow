@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Globe2, Monitor, Pause, Play, RotateCcw, Server, Smartphone, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe2, Monitor, Pause, Play, RotateCcw, Server, Sparkles } from "lucide-react";
 
 const Editor = dynamic(() => import("@/components/editor/MonacoCodeEditor"), {
   ssr: false,
