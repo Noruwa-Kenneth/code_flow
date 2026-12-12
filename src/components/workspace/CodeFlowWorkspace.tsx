@@ -57,7 +57,7 @@ import AIFlowPanel from "@/components/visualizer/AIFlowPanel";
 import PlaybackControls from "@/components/visualizer/PlaybackControls";
 import { explainJavaScriptFile } from "@/engines/javascript/javascript-walkthrough";
 import type { AIExplanationStep } from "@/lib/ai/provider";
-import { createHtmlLessonSnippet, getHtmlCourseTopicNumber, htmlCourseModules } from "@/components/lessons/html-course";
+import { courseCatalog, type CourseLesson } from "@/components/lessons/course-catalog";
 
 import type { WorkspaceMode } from "@/types/workspace";
 
@@ -420,7 +420,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const [previewHeight, setPreviewHeight] = useState(480);
   const [htmlCode, setHtmlCode] = useState("");
   const [cssCode, setCssCode] = useState("");
-  const [selectedHtmlLesson, setSelectedHtmlLesson] = useState("");
+  const [selectedLessonTitle, setSelectedLessonTitle] = useState("");
   const [backendCode, setBackendCode] = useState("");
   const [backendScenario, setBackendScenario] =
     useState<BackendScenario>("create-valid");
@@ -886,6 +886,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
       | "sql",
   ) {
     setWorkspaceMode(mode);
+    setSelectedLessonTitle("");
     setSteps([]);
     setCurrent(0);
     setError("");
@@ -905,13 +906,24 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
     else if (activeFile === "css") setCssCode(value);
     else setCode(value);
   }
-  function loadHtmlLesson(title: string) {
-    const snippet = createHtmlLessonSnippet(title);
-    setSelectedHtmlLesson(title);
-    setHtmlCode(snippet.html);
-    setCssCode(snippet.css);
-    setCode(snippet.javascript);
-    setActiveFile("html");
+  function loadCourseLesson(lesson: CourseLesson) {
+    setSelectedLessonTitle(lesson.title);
+    if (workspaceMode === "html-css") {
+      setHtmlCode(lesson.html ?? "");
+      setCssCode(lesson.css ?? "");
+      setCode(lesson.code ?? "");
+      setActiveFile(lesson.html ? "html" : lesson.css ? "css" : "javascript");
+    } else if (workspaceMode === "javascript") setCode(lesson.code ?? "");
+    else if (workspaceMode === "typescript") setTypescriptCode(lesson.code ?? "");
+    else if (workspaceMode === "backend") {
+      setBackendCode(lesson.code ?? "");
+      setBackendScenario(lesson.id === "api-route" ? "health" : lesson.id === "api-authz" ? "login-valid" : "create-valid");
+    }
+    else if (workspaceMode === "react") {
+      setReactCode(lesson.code ?? "");
+      setReactScenario("preview");
+    }
+    else setSqlCode(lesson.code ?? "");
     setSteps([]);
     setCurrent(0);
     setHasRun(false);
@@ -919,10 +931,12 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
     setIsAiTrace(false);
     setIsPlaying(false);
     setError("");
+    setReaderNotice("");
     requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
-  function resetSelectedHtmlLesson() {
-    if (selectedHtmlLesson) loadHtmlLesson(selectedHtmlLesson);
+  function resetSelectedLessonTitle() {
+    const lesson = courseCatalog[workspaceMode].modules.flatMap((module) => module.lessons).find((item) => item.title === selectedLessonTitle);
+    if (lesson) loadCourseLesson(lesson);
   }
   function resetNavbar() {
     setHtmlCode(navbarHtml);
@@ -1254,10 +1268,15 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                 </>
               ) : workspaceMode === "html-css" ? (
                 <>
-                  <span className="chip max-w-56 truncate" title={selectedHtmlLesson || "Choose a lesson below"}>
-                    {selectedHtmlLesson || "Choose a lesson below"}
+                  <span className="chip max-w-56 truncate" title={selectedLessonTitle || "Choose a lesson below"}>
+                    {selectedLessonTitle || "Choose a lesson below"}
                   </span>
-                  {selectedHtmlLesson ? <button className="btn" onClick={resetSelectedHtmlLesson}>Reset lesson</button> : null}
+                  {selectedLessonTitle ? <button className="btn" onClick={resetSelectedLessonTitle}>Reset lesson</button> : null}
+                </>
+              ) : selectedLessonTitle ? (
+                <>
+                  <span className="chip max-w-56 truncate" title={selectedLessonTitle}>{selectedLessonTitle}</span>
+                  <button className="btn" onClick={resetSelectedLessonTitle}>Reset lesson</button>
                 </>
               ) : workspaceMode === "typescript" ? (
                 <button
@@ -1639,8 +1658,8 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                   ? `STEP ${String(current + 1).padStart(2, "0")}`
                   : "START HERE"}
               </div>
-              {selectedHtmlLesson && workspaceMode === "html-css" ? (
-                <div className="stack-label">HTML LESSON &nbsp; {selectedHtmlLesson}</div>
+              {selectedLessonTitle ? (
+                <div className="stack-label">LESSON &nbsp; {selectedLessonTitle}</div>
               ) : null}
               {step?.callStack.length ? (
                 <div className="stack-label">
@@ -1813,31 +1832,28 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
         </div>
       </section>
 
-      {workspaceMode === "html-css" ? (
-        <section className="mt-8 rounded-xl border border-[#252E3A] bg-[#111720] p-5 sm:p-7" aria-labelledby="html-lessons-title">
-          <div className="mb-5">
-            <p className="text-xs font-bold uppercase tracking-[.14em] text-[#b8f27c]">HTML + CSS + JavaScript course</p>
-            <h2 id="html-lessons-title" className="mt-2 text-xl font-bold text-white">Choose a lesson to load into the engine</h2>
-            <p className="mt-2 text-sm leading-6 text-[#94A3B8]">Selecting a topic loads an editable example into the Web editor. Press Explain web snippet, then step through its explanation and preview.</p>
-          </div>
-          <div className="grid gap-3 lg:grid-cols-2">
-            {htmlCourseModules.map((module, moduleIndex) => (
-              <details key={module.title} className="group rounded-lg border border-[#30394A] bg-[#0D1017]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white marker:hidden">
-                  <span>{module.title}</span><span className="shrink-0 text-xs font-normal text-[#8793A4]">{module.topics.length} lessons</span>
-                </summary>
-                <ol className="grid gap-2 px-3 pb-3 sm:grid-cols-2">
-                  {module.topics.map((topic, topicIndex) => {
-                    const topicNumber = getHtmlCourseTopicNumber(moduleIndex, topicIndex);
-                    const isSelected = selectedHtmlLesson === topic;
-                    return <li key={topic}><button type="button" onClick={() => loadHtmlLesson(topic)} aria-pressed={isSelected} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-[#b8f27c]/15 text-[#b8f27c]" : "bg-[#171e28] text-[#C8D2E0] hover:bg-[#202a36] hover:text-white"}`}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#b8f27c]/10 text-xs font-bold text-[#b8f27c]">{topicNumber}</span><span>{topic}</span></button></li>;
-                  })}
-                </ol>
-              </details>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <section className="mt-8 rounded-xl border border-[#252E3A] bg-[#111720] p-5 sm:p-7" aria-labelledby="course-lessons-title">
+        <div className="mb-5">
+          <p className="text-xs font-bold uppercase tracking-[.14em] text-[#b8f27c]">CodeFlow guided course</p>
+          <h2 id="course-lessons-title" className="mt-2 text-xl font-bold text-white">{courseCatalog[workspaceMode].title}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#94A3B8]">{courseCatalog[workspaceMode].scope} Choose a lesson to load its example into the editor, then explain and step through it.</p>
+          {workspaceMode === "html-css" ? <a href="/lesson/understanding-the-web" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#b8f27c]/40 bg-[#b8f27c]/10 px-3 py-2 text-xs font-semibold text-[#b8f27c] transition hover:bg-[#b8f27c]/20">Open interactive web foundations lesson <span aria-hidden="true">→</span></a> : null}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {courseCatalog[workspaceMode].modules.map((module) => (
+            <details key={module.title} className="group rounded-lg border border-[#30394A] bg-[#0D1017]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white marker:hidden"><span>{module.title}</span><span className="shrink-0 text-xs font-normal text-[#8793A4]">{module.lessons.length} lessons</span></summary>
+              <ol className="grid gap-2 px-3 pb-3">
+                {module.lessons.map((lesson) => {
+                  const isSelected = selectedLessonTitle === lesson.title;
+                  return <li key={lesson.id}><button type="button" onClick={() => loadCourseLesson(lesson)} aria-pressed={isSelected} className={`flex w-full flex-col gap-1 rounded-md px-3 py-3 text-left transition-colors ${isSelected ? "bg-[#b8f27c]/15 text-[#b8f27c]" : "bg-[#171e28] text-[#C8D2E0] hover:bg-[#202a36] hover:text-white"}`}><span className="text-sm font-semibold">{lesson.title}</span><span className="text-xs leading-5 text-[#94A3B8]">{lesson.objective}</span><span className="mt-1 text-xs text-[#b8f27c]">Load lesson into engine →</span></button></li>;
+                })}
+              </ol>
+            </details>
+          ))}
+        </div>
+        {selectedLessonTitle ? <aside className="mt-4 rounded-lg border border-[#30394A] bg-[#0D1017] p-4" aria-live="polite">{courseCatalog[workspaceMode].modules.flatMap((module) => module.lessons).filter((lesson) => lesson.title === selectedLessonTitle).map((lesson) => <div key={lesson.id}><h3 className="font-semibold text-white">Lesson plan: {lesson.title}</h3><ol className="mt-2 grid gap-1 text-sm leading-6 text-[#C8D2E0]">{lesson.walkthrough.map((item, index) => <li key={item}><span className="mr-2 text-[#b8f27c]">{index + 1}.</span>{item}</li>)}</ol><p className="mt-3 text-sm leading-6 text-[#94A3B8]"><strong className="text-white">Try it:</strong> {lesson.practice}</p></div>)}</aside> : null}
+      </section>
 
       <div className="notice">
         {workspaceMode === "javascript" ? (
