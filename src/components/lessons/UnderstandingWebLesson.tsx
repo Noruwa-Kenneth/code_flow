@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Globe2, Monitor, Pause, Play, RotateCcw, Server, Sparkles } from "lucide-react";
 
 const Editor = dynamic(() => import("@/components/editor/MonacoCodeEditor"), {
@@ -58,6 +58,8 @@ export default function UnderstandingWebLesson() {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [showFull, setShowFull] = useState(false);
+  const editorRef = useRef<import("monaco-editor").editor.IStandaloneCodeEditor | null>(null);
+  const decorationsRef = useRef<string[]>([]);
   const lines = useMemo(() => code.split("\n"), [code]);
   const htmlScenes = useMemo<Scene[]>(() => lines.map((line, index) => {
     const detail = describeLine(line, index);
@@ -74,6 +76,20 @@ export default function UnderstandingWebLesson() {
       .replace(/<\s*(iframe|object|embed|form)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "");
     return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font-family:system-ui,sans-serif;padding:28px;color:#172033;line-height:1.6}h1{font-size:30px;margin:0 0 12px}p{color:#526174}button{background:#b8f27c;border:0;border-radius:8px;padding:10px 16px;font-weight:700}</style></head><body>${safe}</body></html>`;
   }, [visibleHtml]);
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    if (scene?.phase !== "html" || !scene.line) {
+      decorationsRef.current = editor.deltaDecorations(decorationsRef.current, []);
+      return;
+    }
+    decorationsRef.current = editor.deltaDecorations(decorationsRef.current, [{
+      range: { startLineNumber: scene.line, startColumn: 1, endLineNumber: scene.line, endColumn: 1 },
+      options: { isWholeLine: true, className: "code-line", glyphMarginClassName: "trace-glyph" },
+    }]);
+    editor.revealLineInCenter(scene.line);
+  }, [scene]);
+
   useEffect(() => {
     if (!playing) return;
     if (sceneIndex >= scenes.length - 1) { setPlaying(false); return; }
@@ -138,7 +154,7 @@ export default function UnderstandingWebLesson() {
 
         <section className="mt-5 overflow-hidden rounded-xl border border-[#293443] bg-[#111821]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#293443] px-4 py-3"><div><div className="text-sm font-semibold">Try it yourself</div><p className="mt-1 text-xs text-slate-500">Edit the HTML, then replay the walkthrough to see your changes.</p></div><button onClick={() => {setCode(starterCode); reset();}} className="rounded-md border border-[#354151] px-3 py-2 text-xs text-slate-300 hover:border-[#b8f27c]">Restore example</button></div>
-          <div className="h-[380px]"><Editor code={code} language="html" onCodeChange={(value) => {setCode(value); setPlaying(false); setSceneIndex(0); setShowFull(false);}} onMount={() => {}}/></div>
+          <div className="h-[380px]"><Editor code={code} language="html" onCodeChange={(value) => {setCode(value); setPlaying(false); setSceneIndex(0); setShowFull(false);}} onMount={(instance) => {editorRef.current = instance;}}/></div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#293443] px-4 py-3"><span className="text-xs text-slate-500">{lines.length} lines · HTML</span><button onClick={() => {setSceneIndex(webScenes.length); setShowFull(true); setPlaying(false);}} className="rounded-md bg-[#b8f27c] px-4 py-2 text-xs font-bold text-[#17200e] hover:bg-[#c9f59a]">Show full page <ArrowRight size={13} className="ml-1 inline"/></button></div>
         </section>
         <p className="mt-5 text-xs leading-6 text-slate-500">Teaching note: HTML is parsed into a document tree (the DOM); it is not executed one line at a time like JavaScript. CodeFlow uses source-line steps to show how each part contributes to the page. The browser preview is isolated and does not load external resources.</p>
