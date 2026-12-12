@@ -60,6 +60,7 @@ import { explainJavaScriptFile } from "@/lib/javascript-walkthrough";
 import type { AIExplanationStep } from "@/lib/ai-provider";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import { createHtmlLessonSnippet, getHtmlCourseTopicNumber, htmlCourseModules } from "@/lib/html-course";
 
 type WorkspaceMode = "javascript" | "typescript" | "html-css" | "backend" | "react" | "sql";
 
@@ -634,6 +635,7 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
   const [previewHeight, setPreviewHeight] = useState(480);
   const [htmlCode, setHtmlCode] = useState("");
   const [cssCode, setCssCode] = useState("");
+  const [selectedHtmlLesson, setSelectedHtmlLesson] = useState("");
   const [backendCode, setBackendCode] = useState("");
   const [backendScenario, setBackendScenario] =
     useState<BackendScenario>("create-valid");
@@ -1118,6 +1120,25 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
     else if (activeFile === "css") setCssCode(value);
     else setCode(value);
   }
+  function loadHtmlLesson(title: string) {
+    const snippet = createHtmlLessonSnippet(title);
+    setSelectedHtmlLesson(title);
+    setHtmlCode(snippet.html);
+    setCssCode(snippet.css);
+    setCode(snippet.javascript);
+    setActiveFile("html");
+    setSteps([]);
+    setCurrent(0);
+    setHasRun(false);
+    setHasRunFull(false);
+    setIsAiTrace(false);
+    setIsPlaying(false);
+    setError("");
+    requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+  function resetSelectedHtmlLesson() {
+    if (selectedHtmlLesson) loadHtmlLesson(selectedHtmlLesson);
+  }
   function resetNavbar() {
     setHtmlCode(navbarHtml);
     setCssCode(navbarCss);
@@ -1234,7 +1255,13 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
   }
 
   return (
-    <main className="app-shell">
+    <main
+      className={
+        workspaceMode === "html-css"
+          ? "app-shell app-shell-with-html-lessons"
+          : "app-shell"
+      }
+    >
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark">
@@ -1380,7 +1407,12 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
         </div>
       </section>
 
-      <section className="workspace" ref={workspaceRef} style={splitStyle}>
+      <section
+        id="engine-workspace"
+        className="workspace"
+        ref={workspaceRef}
+        style={{ ...splitStyle, display: "grid", visibility: "visible" }}
+      >
         <article className="panel editor-panel">
           <div className="panel-head">
             <div className="panel-title">
@@ -1437,12 +1469,10 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
                 </>
               ) : workspaceMode === "html-css" ? (
                 <>
-                  <button className="btn" onClick={loadGalleryDemo}>
-                    Load gallery demo
-                  </button>
-                  <button className="btn" onClick={resetNavbar}>
-                    Reset navbar
-                  </button>
+                  <span className="chip max-w-56 truncate" title={selectedHtmlLesson || "Choose a lesson below"}>
+                    {selectedHtmlLesson || "Choose a lesson below"}
+                  </span>
+                  {selectedHtmlLesson ? <button className="btn" onClick={resetSelectedHtmlLesson}>Reset lesson</button> : null}
                 </>
               ) : workspaceMode === "typescript" ? (
                 <button
@@ -1824,6 +1854,9 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
                   ? `STEP ${String(current + 1).padStart(2, "0")}`
                   : "START HERE"}
               </div>
+              {selectedHtmlLesson && workspaceMode === "html-css" ? (
+                <div className="stack-label">HTML LESSON &nbsp; {selectedHtmlLesson}</div>
+              ) : null}
               {step?.callStack.length ? (
                 <div className="stack-label">
                   CALL STACK &nbsp; global → {step.callStack.join(" → ")}
@@ -1994,6 +2027,32 @@ function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initia
           )}
         </div>
       </section>
+
+      {workspaceMode === "html-css" ? (
+        <section className="mt-8 rounded-xl border border-[#252E3A] bg-[#111720] p-5 sm:p-7" aria-labelledby="html-lessons-title">
+          <div className="mb-5">
+            <p className="text-xs font-bold uppercase tracking-[.14em] text-[#b8f27c]">HTML + CSS + JavaScript course</p>
+            <h2 id="html-lessons-title" className="mt-2 text-xl font-bold text-white">Choose a lesson to load into the engine</h2>
+            <p className="mt-2 text-sm leading-6 text-[#94A3B8]">Selecting a topic loads an editable example into the Web editor. Press Explain web snippet, then step through its explanation and preview.</p>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {htmlCourseModules.map((module, moduleIndex) => (
+              <details key={module.title} className="group rounded-lg border border-[#30394A] bg-[#0D1017]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white marker:hidden">
+                  <span>{module.title}</span><span className="shrink-0 text-xs font-normal text-[#8793A4]">{module.topics.length} lessons</span>
+                </summary>
+                <ol className="grid gap-2 px-3 pb-3 sm:grid-cols-2">
+                  {module.topics.map((topic, topicIndex) => {
+                    const topicNumber = getHtmlCourseTopicNumber(moduleIndex, topicIndex);
+                    const isSelected = selectedHtmlLesson === topic;
+                    return <li key={topic}><button type="button" onClick={() => loadHtmlLesson(topic)} aria-pressed={isSelected} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-[#b8f27c]/15 text-[#b8f27c]" : "bg-[#171e28] text-[#C8D2E0] hover:bg-[#202a36] hover:text-white"}`}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#b8f27c]/10 text-xs font-bold text-[#b8f27c]">{topicNumber}</span><span>{topic}</span></button></li>;
+                  })}
+                </ol>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="notice">
         {workspaceMode === "javascript" ? (

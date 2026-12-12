@@ -83,6 +83,42 @@ body:has(.app-shell) {
   height: var(--preview-height) !important;
 }
 
+/* The HTML course continues below the engine, so this workspace must scroll
+   as a page instead of using the fixed-height four-row app shell. */
+body:has(.app-shell-with-html-lessons) {
+  overflow-y: auto;
+}
+
+.app-shell-with-html-lessons {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: none;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.app-shell-with-html-lessons .workspace {
+  flex: 0 0 auto;
+  min-height: 650px;
+}
+
+.app-shell-with-html-lessons .editor-panel {
+  min-height: 0;
+}
+
+@media (max-width: 950px) {
+  .app-shell-with-html-lessons .workspace {
+    min-height: 1080px;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell-with-html-lessons .workspace {
+    min-height: 1060px;
+  }
+}
+
 .viewport-controls {
   display: flex;
   flex-wrap: wrap;
