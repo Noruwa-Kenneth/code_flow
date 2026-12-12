@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { explainTypeScript } from "@/lib/typescript-analyzer";
+import { explainTypeScript } from "@/engines/typescript/typescript-analyzer";
 
 export const runtime = "nodejs";
 

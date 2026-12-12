@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { explainWithAI } from "@/lib/ai-provider";
+import { explainWithAI } from "@/lib/ai/provider";
 
 export const runtime = "nodejs";
 

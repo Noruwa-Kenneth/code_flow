@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Braces, MousePointer2, RefreshCw, Sparkles } from "lucide-react";
 import type { ReactSnapshot } from "@/lib/trace";
-import type { ReactScenario } from "@/lib/react-explainer";
+import type { ReactScenario } from "@/engines/react/react-explainer";
 
 const stages: { key: ReactSnapshot["phase"]; label: string }[] = [
   { key: "imports", label: "Imports" },

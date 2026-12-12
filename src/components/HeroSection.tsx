@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   Code2,
   Database,
@@ -495,10 +496,9 @@ export default function HeroSection({
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
             {START_MODES.map((item) => (
               
-<button
+<Link
+  href={`/workspace?mode=${item.mode}`}
   key={item.mode}
-  type="button"
-  onClick={() => onSelectMode(item.mode)}
   className="group min-h-[205px] rounded-xl bg-transparent p-6 text-center border border-[#30394A] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2"
   style={{
     "--card-accent": item.accentColor,
@@ -528,7 +528,7 @@ export default function HeroSection({
                 <span className="mt-4 inline-block text-sm font-semibold text-[#b8f27c] group-hover:text-[#c4eb9b]">
                   Start with {item.title} <span aria-hidden="true">→</span>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
