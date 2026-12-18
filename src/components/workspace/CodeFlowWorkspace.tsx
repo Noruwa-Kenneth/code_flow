@@ -1442,8 +1442,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
             />
       </div>
       </section>
-
-
+      
       <div className="notice">
         {workspaceMode === "javascript" ? (
           <>
