@@ -226,12 +226,92 @@ export const htmlFaviconLessonCode = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CodeFlow Website</title>
+
+  <!-- The real favicon used by this CodeFlow demo -->
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
 </head>
 <body>
-  <h1>Welcome to CodeFlow</h1>
-  <p>Our website now has a custom browser icon.</p>
+  <main>
+    <h1>Adding Website Identity Icons</h1>
+
+    <section>
+      <h2>1. What is a favicon?</h2>
+      <p>A favicon is the small image associated with a website. It can appear in browser tabs, bookmarks, browser history, and other browser interfaces.</p>
+      <p>This page uses the CodeFlow symbol as its browser icon. Check the browser tab when the preview is running.</p>
+    </section>
+
+    <section>
+      <h2>2. Add a favicon in the document head</h2>
+      <p>The link element belongs inside the head. Its rel attribute identifies the resource as the page icon.</p>
+      <pre><code>&lt;link rel="icon" type="image/svg+xml" href="/icons/favicon.svg"&gt;</code></pre>
+      <ul>
+        <li><code>link</code> connects the document to an external resource.</li>
+        <li><code>rel="icon"</code> identifies that resource as the favicon.</li>
+        <li><code>type</code> describes the image format.</li>
+        <li><code>href</code> gives the path to the icon file.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Organize the icon file</h2>
+      <p>A favicon can live in the project root or in a dedicated folder. This demo keeps it in the icons folder.</p>
+      <pre><code>public/
+├── index.html
+└── icons/
+    └── favicon.svg</code></pre>
+      <p>Because this example uses a root-relative path, the browser looks for the icon at /icons/favicon.svg.</p>
+    </section>
+
+    <section>
+      <h2>4. Common favicon formats</h2>
+      <h3>PNG</h3>
+      <p>PNG supports transparency and is widely supported. Use this when your project contains a PNG icon:</p>
+      <pre><code>&lt;link rel="icon" type="image/png" href="icons/favicon.png"&gt;</code></pre>
+
+      <h3>SVG</h3>
+      <p>SVG is a vector format that can stay sharp at different sizes. This is the format used by the working demo above:</p>
+      <pre><code>&lt;link rel="icon" type="image/svg+xml" href="/icons/favicon.svg"&gt;</code></pre>
+
+      <h3>ICO</h3>
+      <p>ICO is a traditional favicon format supported by browsers:</p>
+      <pre><code>&lt;link rel="icon" href="favicon.ico"&gt;</code></pre>
+      <p>Only use a path when the matching icon file exists in that location.</p>
+    </section>
+
+    <section>
+      <h2>5. Provide multiple icon sizes</h2>
+      <p>You can provide different PNG dimensions so browsers and devices can choose a suitable version. The sizes value describes the dimensions of the image file.</p>
+      <pre><code>&lt;link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"&gt;
+
+&lt;link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png"&gt;</code></pre>
+      <p>For these links to work, add the two matching PNG files to the icons folder. The current CodeFlow demo includes the SVG file only.</p>
+    </section>
+
+    <section>
+      <h2>6. Complete favicon example</h2>
+      <p>The head of this page contains the working SVG favicon link. Here is the complete document structure used by this demo:</p>
+      <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;CodeFlow Website&lt;/title&gt;
+  &lt;link rel="icon" type="image/svg+xml" href="/icons/favicon.svg"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Welcome to CodeFlow&lt;/h1&gt;
+  &lt;p&gt;Our website now has a custom browser icon.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+
+    <section>
+      <h2>Remember</h2>
+      <p>Place the favicon link inside the head, choose the correct MIME type, and make sure the href path matches a real icon file. If the browser keeps showing an older icon, try refreshing the page or clearing its cached favicon.</p>
+    </section>
+  </main>
 </body>
 </html>`;
 
