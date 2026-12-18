@@ -95,7 +95,7 @@ export const htmlLinksLessonCode = `<!DOCTYPE html>
   <h2>5. Image as a Link</h2>
   <a href="https://www.example.com">
     <img
-      src="images/company-logo.svg"
+      src="/images/company-logo.svg"
       alt="Nova Creative Studio logo"
       width="180">
   </a>
@@ -159,7 +159,7 @@ export const htmlResourcesLessonCode = `<!DOCTYPE html>
 </head>
 <body>
   <h1>HTML File Paths</h1>
-  <img src="images/logo.svg" alt="Apex Web Studio logo" width="160">
+  <img src="/images/logo.svg" alt="Apex Web Studio logo" width="160">
   <p><a href="pages/about.html">About Us</a></p>
   <p><a href="../index.html">Return Home</a></p>
 </body>
@@ -172,7 +172,7 @@ export const htmlFaviconLessonCode = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <title>CodeFlow Website</title>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
 </head>
 <body>
   <h1>Welcome to CodeFlow</h1>
