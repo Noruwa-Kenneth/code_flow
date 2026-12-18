@@ -21,7 +21,7 @@ type Props = {
 export default function PlaybackControls({ isPlaying, currentStep, totalSteps, speed, progress, onTogglePlay, onStepForward, onStepBackward, onReset, onSpeedChange, onRunFull }: Props) {
   const hasSteps = totalSteps > 0;
   return (
-    <div style={{ padding: "12px 14px", borderTop: "1px solid var(--line)", background: "var(--panel2)" }}>
+    <div style={{ padding: "8px 10px", borderTop: "1px solid var(--line)", background: "var(--panel2)" }}>
       <div aria-label="Walkthrough progress" style={{ height: 5, borderRadius: 99, overflow: "hidden", background: "#2a3442" }}>
         <div style={{ width: `${progress}%`, height: "100%", background: "var(--lime)", transition: "width 180ms ease" }} />
       </div>

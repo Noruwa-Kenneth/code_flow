@@ -89,7 +89,7 @@ interface FeatureItem {
 const STATS: StatItem[] = [
   { value: "6", label: "CodeFlow modes" },
   { value: "AI", label: "Inferred visual steps" },
-  { value: "300+", label: "Built-in examples" },
+  { value: "Step", label: "One line at a time" },
 ];
 
 const FEATURES: FeatureItem[] = [
@@ -122,7 +122,7 @@ const FEATURES: FeatureItem[] = [
     icon: <GitBranch className="w-5 h-5" strokeWidth={1.8} />,
   },
   {
-    title: "See SQL against sample tables",
+    title: "See SQL changes against mock tables",
     description:
       "Follow supported SQL operations using mock rows; CodeFlow never connects to your database.",
     accentColor: "#fb7185",
@@ -148,7 +148,7 @@ const AUDIENCES = [
   {
     title: "Students",
     description:
-      "Review supported values, branches, output, and sample SQL changes while practicing a concept step by step.",
+      "Review supported values, branches, output, and mock SQL changes while practicing a concept step by step.",
     accentColor: "#7dd3fc",
     icon: <GraduationCap className="w-5 h-5" />,
   },
@@ -345,14 +345,14 @@ export default function HeroSection({
             and AI-inferred visual steps.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4">
           {FEATURES.map((feature) => (
             <article
               key={feature.title}
-              className="group rounded-xl bg-[#141822] p-5 border border-border hover:border-border-hover transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent/5"
+              className="group rounded-xl bg-[#141822] p-4 border border-border hover:border-border-hover transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent/5"
             >
               <span
-                className="mb-4 grid h-10 w-10 place-items-center rounded-lg"
+                className="mb-3 grid h-9 w-9 place-items-center rounded-lg"
                 style={{
                   color: feature.accentColor,
                   backgroundColor: `${feature.accentColor}1a`,
@@ -360,10 +360,10 @@ export default function HeroSection({
               >
                 {feature.icon}
               </span>
-              <h3 className="text-[15px] font-bold text-white">
+              <h3 className="text-[14px] font-bold text-white">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-[13px] leading-6 text-[#94A3B8]">
+              <p className="mt-2 text-[10px] leading-6 text-[#94A3B8]">
                 {feature.description}
               </p>
             </article>
@@ -388,14 +388,14 @@ export default function HeroSection({
               visual steps designed for that kind of code.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4">
             {HOW_STEPS.map((step) => (
               <article
                 key={step.number}
                 className="group rounded-xl bg-[#141822] p-5 border border-border hover:border-border-hover transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent/5"
               >
                 <span
-                  className="mb-4 grid h-10 w-10 place-items-center rounded-lg"
+                  className="mb-4 grid h-9 w-9 place-items-center rounded-lg"
                   style={{
                     color: step.accentColor,
                     backgroundColor: `${step.accentColor}1a`,
@@ -409,10 +409,10 @@ export default function HeroSection({
                 >
                   STEP {step.number}
                 </p>
-                <h3 className="mt-2 text-[15px] font-bold text-white">
+                <h3 className="mt-2 text-[13px] font-bold text-white">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-[13px] leading-6 text-[#94A3B8]">
+                <p className="mt-2 text-[11px] leading-6 text-[#94A3B8]">
                   {step.description}
                 </p>
               </article>
@@ -442,7 +442,7 @@ export default function HeroSection({
               someone else, see the steps and state that matter.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4">
             {AUDIENCES.map((audience) => (
               <article
                 key={audience.title}
@@ -493,13 +493,13 @@ export default function HeroSection({
               simulates the code it supports.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {START_MODES.map((item) => (
               
 <Link
   href={`/workspace?mode=${item.mode}`}
   key={item.mode}
-  className="group min-h-[205px] rounded-xl bg-transparent p-6 text-center border border-[#30394A] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2"
+  className="group min-h-[160px] rounded-xl bg-transparent p-4 text-center border border-[#30394A] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2"
   style={{
     "--card-accent": item.accentColor,
     "--card-shadow": `${item.accentColor}35`,

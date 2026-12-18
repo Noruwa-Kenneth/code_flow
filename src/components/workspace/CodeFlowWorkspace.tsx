@@ -40,14 +40,13 @@ import {
 } from "@/engines/backend/backend-simulator";
 import { explainNestJs } from "@/engines/backend/nestjs-analyzer";
 import {
-  authExample as authBackendExample,
   simulateAuthFlow,
 } from "@/engines/backend/auth-simulator";
 import {
   explainReactTypeScript,
   type ReactScenario,
 } from "@/engines/react/react-explainer";
-import { simulateSql, sqlExample } from "@/engines/sql/sql-simulator";
+import { simulateSql } from "@/engines/sql/sql-simulator";
 import { detectReader } from "@/lib/readers/registry";
 import PreviewFrame from "@/components/visualizer/PreviewFrame";
 import BackendFlow from "@/components/visualizer/BackendFlow";
@@ -55,9 +54,9 @@ import ReactFlow from "@/components/visualizer/ReactFlow";
 import SqlFlow from "@/components/visualizer/SqlFlow";
 import AIFlowPanel from "@/components/visualizer/AIFlowPanel";
 import PlaybackControls from "@/components/visualizer/PlaybackControls";
+import HTMLHeadingsTutorial, { htmlHeadingLessonCode } from "@/components/lessons/HTMLHeadingsTutorial";
 import { explainJavaScriptFile } from "@/engines/javascript/javascript-walkthrough";
 import type { AIExplanationStep } from "@/lib/ai/provider";
-import { courseCatalog, type CourseLesson } from "@/components/lessons/course-catalog";
 
 import type { WorkspaceMode } from "@/types/workspace";
 
@@ -70,337 +69,6 @@ const MonacoCodeEditor = dynamic(
   },
 );
 
-const example = `const balance = 100;
-const purchase = 30;
-const remaining = balance - purchase;
-
-console.log("Balance after purchase:", remaining);
-
-if (remaining > 0) {
-  console.log("You still have money left.");
-} else {
-  console.log("Your balance is empty.");
-}`;
-
-const carsExample = `const cars = [];
-cars[0] = "Saab";
-cars[1] = "Volvo";
-cars[2] = "BMW";`;
-
-const authExample = `const savedUser = { email: "ken@example.com", password: "demo-pass" };
-const request = { email: "ken@example.com", password: "demo-pass" };
-
-function login(credentials) {
-  if (credentials.email !== savedUser.email || credentials.password !== savedUser.password) {
-    return { authenticated: false, message: "Email or password is incorrect." };
-  }
-  return { authenticated: true, message: "Welcome back, Ken." };
-}
-
-const loginResult = login(request);
-console.log("Login:", loginResult.message);
-
-function logout(session) {
-  if (!session.authenticated) {
-    return { authenticated: false, message: "There is no active session." };
-  }
-  return { authenticated: false, message: "You are logged out." };
-}
-
-const logoutResult = logout(loginResult);
-console.log("Logout:", logoutResult.message);`;
-
-const backendExample = `import express from "express";
-
-const app = express();
-app.use(express.json());
-
-let nextId = 1;
-const tasks = [];
-
-// Health check
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
-
-// List tasks
-app.get("/api/tasks", (_req, res) => {
-  res.json({ data: tasks });
-});
-
-// Create a task
-app.post("/api/tasks", (req, res) => {
-  const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
-
-  if (!title) {
-    return res.status(400).json({ error: "title is required" });
-  }
-
-  const task = {
-    id: nextId++,
-    title,
-    completed: false,
-    createdAt: new Date().toISOString(),
-  };
-
-  tasks.push(task);
-  return res.status(201).json({ data: task });
-});
-
-// Centralized error handler
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: "Internal server error" });
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(\`Server running on http://localhost:\${PORT}\`);
-});`;
-
-const nestExample = `import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
-import { AuthGuard } from "./auth.guard";
-import { TasksService } from "./tasks.service";
-
-@Controller("tasks")
-@UseGuards(AuthGuard)
-export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
-
-  @Get()
-  list() {
-    return this.tasksService.findAll();
-  }
-
-  @Post()
-  create(@Body() input: CreateTaskDto) {
-    return this.tasksService.create(input);
-  }
-}`;
-
-const reactExample = `import { useState, type FormEvent } from "react";
-
-type TaskFormProps = {
-  onCreate: (title: string) => void;
-};
-
-export function TaskForm({ onCreate }: TaskFormProps) {
-  const [title, setTitle] = useState("");
-  const [message, setMessage] = useState("");
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const cleanTitle = title.trim();
-
-    if (!cleanTitle) {
-      setMessage("Enter a task title");
-      return;
-    }
-
-    onCreate(cleanTitle);
-    setTitle("");
-    setMessage("Task added");
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="task-title">Task title</label>
-      <input
-        id="task-title"
-        value={title}
-        onChange={(event) => setTitle(event.currentTarget.value)}
-        placeholder="What needs doing?"
-      />
-      <button type="submit">Add task</button>
-      {message && <p role="status">{message}</p>}
-    </form>
-  );
-}`;
-
-const navbarHtml = `<header class="site-header">
-  <a class="brand" href="#home" aria-label="CodeFlow home">
-    <span class="brand-mark">C</span>
-    <span>CodeFlow</span>
-  </a>
-
-  <nav class="nav-links" aria-label="Main navigation">
-    <a href="#features">Features</a>
-    <a href="#how-it-works">How it works</a>
-    <a href="#pricing">Pricing</a>
-  </nav>
-
-  <a class="nav-cta" href="#start">Get started</a>
-</header>`;
-
-const navbarCss = `:root {
-  color-scheme: light;
-  font-family: Inter, system-ui, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #f4f7fb;
-}
-
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 16px 6%;
-  background: #ffffff;
-  border-bottom: 1px solid #e5eaf0;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #172033;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #b8f27c;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.nav-links a {
-  color: #657287;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.nav-links a:hover {
-  color: #172033;
-}
-
-.nav-cta {
-  padding: 10px 15px;
-  border-radius: 8px;
-  background: #172033;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-@media (max-width: 680px) {
-  .nav-links {
-    display: none;
-  }
-  .site-header {
-    gap: 12px;
-  }
-}`;
-
-const galleryHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gallery</title>
-</head>
-<body>
-  <div class="gallery">
-    <div class="gallery-item" style="background: linear-gradient(135deg, #f093fb, #f5576c);">1</div>
-    <div class="gallery-item tall" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">2</div>
-    <div class="gallery-item" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">3</div>
-    <div class="gallery-item wide" style="background: linear-gradient(135deg, #fa709a, #fee140);">4</div>
-    <div class="gallery-item" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">5</div>
-    <div class="gallery-item" style="background: linear-gradient(135deg, #fccb90, #d57eeb);">6</div>
-  </div>
-</body>
-</html>`;
-
-const galleryCss = `* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  background: #0a0a0a;
-  padding: 20px;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 140px;
-  gap: 12px;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.gallery-item {
-  border-radius: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: sans-serif;
-  font-size: 28px;
-  font-weight: bold;
-  color: white;
-  cursor: pointer;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.gallery-item:hover {
-  transform: scale(1.05);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-}
-
-.gallery-item.tall {
-  grid-row: span 2;
-}
-
-.gallery-item.wide {
-  grid-column: span 2;
-}`;
-
-const galleryJavaScript = `const items = document.querySelectorAll('.gallery-item');
-
-items.forEach(item => {
-  item.addEventListener('click', () => {
-    items.forEach(i => i.style.opacity = '0.4');
-    item.style.opacity = '1';
-    setTimeout(() => {
-      items.forEach(i => i.style.opacity = '1');
-    }, 1500);
-  });
-});`;
-const typescriptExample = `interface User {
-  id: number;
-  email: string;
-  displayName?: string;
-}
-
-type AuthResult = { ok: true; user: User } | { ok: false; reason: string };
-
-async function loadUser(id: number): Promise<User | undefined> {
-  const response = await fetch(\`/api/users/\${id}\`);
-  if (!response.ok) return undefined;
-  return (await response.json()) as User;
-}
-
-const formatGreeting = (user: User): string => \`Welcome, \${user.displayName ?? user.email}\`;
-`;
 const shownValue = (value: TraceValue) =>
   value === undefined
     ? "undefined"
@@ -408,19 +76,106 @@ const shownValue = (value: TraceValue) =>
       ? JSON.stringify(value)
       : String(value);
 
+const quoteLessonExplanations: Record<string, string> = {
+  blockquote: "The <blockquote> element marks a quotation taken from another source. Browsers usually indent it to set it apart from nearby text. Its cite attribute can record the source URL, though browsers do not normally show that URL.",
+  q: "The <q> element marks a short quotation inside a sentence. Browsers usually add quotation marks automatically, so the HTML does not need to type them itself.",
+  abbr: "The <abbr> element identifies an abbreviation. Its title attribute can provide the full meaning, often shown as a tooltip when someone hovers over the abbreviation.",
+  address: "The <address> element represents contact details for the author or owner of the page or article. Use it for relevant contact information, rather than every ordinary street address.",
+  cite: "The <cite> element identifies the title of a creative work, such as a book, film, song, or paper. It identifies the work's title, not the person who said a quotation.",
+  bdo: "The <bdo> element overrides the normal text direction. dir=\"ltr\" means left to right and dir=\"rtl\" means right to left; it changes display direction, not the words' meaning or language.",
+  b: "The <b> element makes text look bold so it stands out. It adds no extra importance or meaning; use it for visual attention alone.",
+  strong: "The <strong> element marks text as important, serious, or urgent. Browsers usually show it in bold, and assistive technology can convey that importance.",
+  i: "The <i> element presents text in an alternate voice or mood, such as a technical term or foreign phrase. It usually appears italic, without adding emphasis by itself.",
+  em: "The <em> element adds emphasis to the words. Browsers usually render it in italics, and screen readers can communicate the emphasis.",
+  mark: "The <mark> element highlights text that is relevant in this context. Browsers commonly give it a yellow background.",
+  small: "The <small> element represents side comments or fine print, such as copyright or disclaimer text, and is usually displayed smaller.",
+  del: "The <del> element represents text removed from a document. Browsers commonly draw a line through it; pair it with <ins> to show a revision.",
+  ins: "The <ins> element represents text added to a document. Browsers commonly underline it; together with <del>, it makes edits visible.",
+  sub: "The <sub> element lowers text below the baseline, as the 2 in H₂O. It is useful for chemical formulas and some mathematical notation.",
+  sup: "The <sup> element raises text above the baseline, as the 2 in 5². It is used for powers, footnote marks, and ordinal notation.",
+};
+
+function getQuoteLessonExplanation(source: string, line: number) {
+  const relevantLine = source.split("\n")[line - 1] ?? "";
+  const tag = relevantLine?.match(/<(blockquote|q|abbr|address|cite|bdo)\b/i)?.[1].toLowerCase();
+  return tag ? quoteLessonExplanations[tag] : undefined;
+}
+
+function getColorLessonExplanation(source: string, line: number) {
+  const currentLine = source.split("\n")[line - 1] ?? "";
+  const declaration = currentLine.match(/\b(background-color|background|border-color|border|color)\s*:\s*([^;]+)/i);
+  if (!declaration) return undefined;
+
+  const [, property, value] = declaration;
+  const propertyNote = property.toLowerCase().startsWith("background")
+    ? "This background color fills the area behind the element's content."
+    : property.toLowerCase().startsWith("border")
+      ? "The border declaration styles an element's outline; its color is one part of that shorthand."
+      : "The color property sets the foreground color, usually the text color.";
+  const formatNote = /rgba\(/i.test(value) || /hsla\(/i.test(value)
+    ? "The final alpha value controls transparency from 0 (transparent) to 1 (opaque)."
+    : /^\s*#[\da-f]{8}\b/i.test(value)
+      ? "This 8-digit HEXA value uses #RRGGBBAA; the last two digits set transparency."
+      : /^\s*#[\da-f]{6}\b/i.test(value)
+        ? "This 6-digit HEX value uses pairs for red, green, and blue."
+        : /hsl\(/i.test(value)
+          ? "HSL means hue, saturation, and lightness. Hue selects the color; the percentages set intensity and brightness."
+          : /rgb\(/i.test(value)
+            ? "RGB combines red, green, and blue channel values from 0 to 255. Equal channel values produce gray."
+            : "This named color is a predefined CSS color value, such as RoyalBlue, Coral, or AliceBlue.";
+  return `${propertyNote} ${formatNote}`;
+}
+
+function getLinksLessonExplanation(source: string, line: number) {
+  const currentLine = source.split("\n")[line - 1] ?? "";
+  if (/target=["']_blank["']/.test(currentLine)) return 'target="_blank" asks the browser to open the destination in a new tab. rel="noopener noreferrer" adds protections when opening an external page.';
+  if (/rel=["']noopener noreferrer["']/.test(currentLine)) return 'rel="noopener noreferrer" limits the new page’s access to the opening page and avoids passing referrer details.';
+  if (/subject=/.test(currentLine)) return 'The subject query parameter adds a prefilled subject to the email link. Spaces are URL encoded as %20.';
+  if (/href=["']mailto:/.test(currentLine)) return 'mailto: in href asks the browser to open the visitor’s email application with this address as the recipient.';
+  if (/href=["']tel:/.test(currentLine)) return 'tel: creates a phone link. On a supported device, selecting it can start a call to this number.';
+  if (/\sdownload(?:\s|>)/.test(currentLine)) return 'The download attribute tells the browser this linked file is intended to be downloaded. The browser may also consider the file origin and server settings.';
+  if (/<img\b/.test(currentLine)) return 'An image nested inside an anchor becomes part of the clickable link. alt describes the image, and width sets its displayed width.';
+  if (/href=["']#[\w-]+/.test(currentLine)) return 'A #fragment link points to the element whose id has the same name. The browser moves to that section.';
+  if (/\sid=["']/.test(currentLine)) return 'This id names the destination section. It must match the fragment after # in the link href.';
+  if (/href=["']https?:/.test(currentLine)) return 'This absolute URL points to a page on another website. CodeFlow displays the example without navigating away from the safe preview.';
+  if (/href=["'][^"']+\.html/.test(currentLine)) return 'This relative href points to another HTML file in the project. Its path is resolved from the current page’s folder.';
+  if (/<a\b/.test(currentLine)) return 'The <a> element creates a hyperlink. Its href attribute tells the browser where the link should take the visitor.';
+  return undefined;
+}
+
+function getPathOrFaviconLessonExplanation(source: string, line: number, lesson: "resources" | "favicon") {
+  const currentLine = source.split("\n")[line - 1] ?? "";
+  if (lesson === "favicon") {
+    if (/<link\b/i.test(currentLine) && /rel=["']icon["']/.test(currentLine)) return 'A <link rel="icon"> in the document head tells the browser which favicon resource belongs to this page.';
+    if (/sizes=/.test(currentLine)) return 'The sizes attribute describes the icon size provided by this file so the browser can choose an appropriate favicon.';
+    if (/type=["']image\//.test(currentLine)) return 'The type attribute identifies the image format. PNG, SVG, and ICO are common favicon formats.';
+    if (/href=/.test(currentLine)) return 'This href is a path to an icon file. It must match the favicon file location in the project.';
+  }
+  if (lesson === "resources") {
+    if (/\.\.\//.test(currentLine) && /(?:src|href|\.\.\/)/.test(currentLine)) return '../ moves up one parent folder before resolving the rest of this relative path.';
+    if (/\.\.\/\.\.\//.test(currentLine)) return '../../ moves up two parent folders before continuing to the resource.';
+    if (/src=/.test(currentLine)) return 'The src attribute gives the browser the resource path, here the location of an image. The path is resolved from this HTML file.';
+    if (/href=/.test(currentLine)) return 'This href contains a relative resource path. The browser resolves it from the current HTML file’s folder.';
+    if (/https?:\/\//.test(currentLine)) return 'An absolute URL includes the full web address; a relative path is resolved from the current page.';
+    if (/^\s*\/images/.test(currentLine)) return 'A leading slash makes this root-relative: the path starts at the website root.';
+  }
+  return undefined;
+}
+
 export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () => void; initialMode: WorkspaceMode }) {
   const [code, setCode] = useState("");
   const [typescriptCode, setTypescriptCode] = useState("");
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(initialMode);
-  const [splitRatio, setSplitRatio] = useState(50);
+  const [splitRatio, setSplitRatio] = useState(19);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
     "desktop",
   );
   const [previewWidth, setPreviewWidth] = useState(1024);
   const [previewHeight, setPreviewHeight] = useState(480);
   const [htmlCode, setHtmlCode] = useState("");
+  const [activeHtmlLesson, setActiveHtmlLesson] = useState<"headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | null>(null);
+  const [activeHtmlLessonNote, setActiveHtmlLessonNote] = useState("");
   const [cssCode, setCssCode] = useState("");
-  const [selectedLessonTitle, setSelectedLessonTitle] = useState("");
   const [backendCode, setBackendCode] = useState("");
   const [backendScenario, setBackendScenario] =
     useState<BackendScenario>("create-valid");
@@ -447,6 +202,15 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const workspaceRef = useRef<HTMLElement | null>(null);
   const isDraggingSplit = useRef(false);
   const step = steps[current];
+  const lessonExplanation = step && activeHtmlLesson === "links"
+    ? getLinksLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+    : step && (activeHtmlLesson === "resources" || activeHtmlLesson === "favicon")
+      ? getPathOrFaviconLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line, activeHtmlLesson)
+    : step && activeHtmlLesson === "colors"
+    ? getColorLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+    : step && (activeHtmlLesson === "quotes" || activeHtmlLesson === "formatting")
+      ? getQuoteLessonExplanation(htmlCode, step.line)
+      : undefined;
   const editorValue =
     workspaceMode === "javascript"
       ? code
@@ -489,14 +253,14 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   );
   const splitStyle = {
     "--left-pane": `${splitRatio}fr`,
-    "--right-pane": `${100 - splitRatio}fr`,
-  } as CSSProperties & { "--left-pane": string; "--right-pane": string };
+    "--center-pane": `${77 - splitRatio}fr`,
+  } as CSSProperties & { "--left-pane": string; "--center-pane": string };
 
   function resizeSplit(event: ReactPointerEvent<HTMLDivElement>) {
     if (!isDraggingSplit.current || !workspaceRef.current) return;
     const bounds = workspaceRef.current.getBoundingClientRect();
     const ratio = ((event.clientX - bounds.left) / bounds.width) * 100;
-    setSplitRatio(Math.min(68, Math.max(32, ratio)));
+    setSplitRatio(Math.min(44, Math.max(14, ratio)));
   }
   function stopSplitResize() {
     isDraggingSplit.current = false;
@@ -504,11 +268,11 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   function keyboardResize(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      setSplitRatio((ratio) => Math.max(32, ratio - 3));
+      setSplitRatio((ratio) => Math.max(14, ratio - 3));
     }
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      setSplitRatio((ratio) => Math.min(68, ratio + 3));
+      setSplitRatio((ratio) => Math.min(44, ratio + 3));
     }
   }
   function choosePreviewDevice(device: "desktop" | "mobile") {
@@ -851,14 +615,6 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
       setIsAiLoading(false);
     }
   }
-  function loadExample(source = example) {
-    setCode(source);
-    setError("");
-    setSteps([]);
-    setCurrent(0);
-    setHasRun(false);
-    setIsAiTrace(false);
-  }
   function clearCode() {
     if (workspaceMode === "javascript") setCode("");
     else if (workspaceMode === "typescript") setTypescriptCode("");
@@ -876,6 +632,30 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
     setIsPlaying(false);
     setHasRunFull(false);
   }
+  function loadHtmlTutorialCode(source: string, lesson: "headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon", styles = "", lessonNote = "", exampleLanguage = "html") {
+    setWorkspaceMode("html-css");
+    setActiveHtmlLesson(lesson);
+    setActiveHtmlLessonNote(lessonNote);
+    if (exampleLanguage === "css") {
+      setHtmlCode("");
+      setCssCode(source);
+      setActiveFile("css");
+    } else {
+      setHtmlCode(source);
+      setCssCode(styles);
+      setActiveFile("html");
+    }
+    setCode("");
+    setSteps([]);
+    setCurrent(0);
+    setError("");
+    setReaderNotice("");
+    setHasRun(false);
+    setHasRunFull(false);
+    setIsAiTrace(false);
+    setIsPlaying(false);
+    requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
   function switchMode(
     mode:
       | "javascript"
@@ -886,7 +666,6 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
       | "sql",
   ) {
     setWorkspaceMode(mode);
-    setSelectedLessonTitle("");
     setSteps([]);
     setCurrent(0);
     setError("");
@@ -905,63 +684,6 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
     else if (activeFile === "html") setHtmlCode(value);
     else if (activeFile === "css") setCssCode(value);
     else setCode(value);
-  }
-  function loadCourseLesson(lesson: CourseLesson) {
-    setSelectedLessonTitle(lesson.title);
-    if (workspaceMode === "html-css") {
-      setHtmlCode(lesson.html ?? "");
-      setCssCode(lesson.css ?? "");
-      setCode(lesson.code ?? "");
-      setActiveFile(lesson.html ? "html" : lesson.css ? "css" : "javascript");
-    } else if (workspaceMode === "javascript") setCode(lesson.code ?? "");
-    else if (workspaceMode === "typescript") setTypescriptCode(lesson.code ?? "");
-    else if (workspaceMode === "backend") {
-      setBackendCode(lesson.code ?? "");
-      setBackendScenario(lesson.id === "api-route" ? "health" : lesson.id === "api-authz" ? "login-valid" : "create-valid");
-    }
-    else if (workspaceMode === "react") {
-      setReactCode(lesson.code ?? "");
-      setReactScenario("preview");
-    }
-    else setSqlCode(lesson.code ?? "");
-    setSteps([]);
-    setCurrent(0);
-    setHasRun(false);
-    setHasRunFull(false);
-    setIsAiTrace(false);
-    setIsPlaying(false);
-    setError("");
-    setReaderNotice("");
-    requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }
-  function resetSelectedLessonTitle() {
-    const lesson = courseCatalog[workspaceMode].modules.flatMap((module) => module.lessons).find((item) => item.title === selectedLessonTitle);
-    if (lesson) loadCourseLesson(lesson);
-  }
-  function resetNavbar() {
-    setHtmlCode(navbarHtml);
-    setCssCode(navbarCss);
-    setCode("");
-    setActiveFile("html");
-    setSteps([]);
-    setCurrent(0);
-    setHasRun(false);
-    setHasRunFull(false);
-    setIsPlaying(false);
-    setError("");
-  }
-  function loadGalleryDemo() {
-    setHtmlCode(galleryHtml);
-    setCssCode(galleryCss);
-    setCode(galleryJavaScript);
-    setActiveFile("html");
-    setSteps([]);
-    setCurrent(0);
-    setHasRun(false);
-    setHasRunFull(false);
-    setIsPlaying(false);
-    setIsAiTrace(false);
-    setError("");
   }
   function autoDetectReader() {
     const source =
@@ -1054,13 +776,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   }
 
   return (
-    <main
-      className={
-        workspaceMode === "html-css"
-          ? "app-shell app-shell-with-html-lessons"
-          : "app-shell"
-      }
-    >
+    <main className="app-shell">
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark">
@@ -1234,134 +950,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                           : activeFile.toUpperCase()}
               </span>
             </div>
-            <div className="head-actions">
-              {workspaceMode === "javascript" ? (
-                <>
-                  <button
-                    className="btn"
-                    onClick={() => loadExample(carsExample)}
-                  >
-                    Cars array demo
-                  </button>
-                  <button className="btn" onClick={() => loadExample()}>
-                    Basic demo
-                  </button>
-                  <button
-                    className="btn"
-                    onClick={() => loadExample(authExample)}
-                  >
-                    Login demo
-                  </button>
-                  <button
-                    className="btn"
-                    onClick={() =>
-                      loadExample(
-                        authExample.replace(
-                          'const request = { email: "ken@example.com", password: "demo-pass" };',
-                          'const request = { email: "ken@example.com", password: "wrong-pass" };',
-                        ),
-                      )
-                    }
-                  >
-                    Rejected login
-                  </button>
-                </>
-              ) : workspaceMode === "html-css" ? (
-                <>
-                  <span className="chip max-w-56 truncate" title={selectedLessonTitle || "Choose a lesson below"}>
-                    {selectedLessonTitle || "Choose a lesson below"}
-                  </span>
-                  {selectedLessonTitle ? <button className="btn" onClick={resetSelectedLessonTitle}>Reset lesson</button> : null}
-                </>
-              ) : selectedLessonTitle ? (
-                <>
-                  <span className="chip max-w-56 truncate" title={selectedLessonTitle}>{selectedLessonTitle}</span>
-                  <button className="btn" onClick={resetSelectedLessonTitle}>Reset lesson</button>
-                </>
-              ) : workspaceMode === "typescript" ? (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setTypescriptCode(typescriptExample);
-                    setSteps([]);
-                    setCurrent(0);
-                    setHasRun(false);
-                    setIsAiTrace(false);
-                    setError("");
-                  }}
-                >
-                  Load TS demo
-                </button>
-              ) : workspaceMode === "backend" ? (
-                <>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      setBackendCode(authBackendExample);
-                      setBackendScenario("login-valid");
-                      setSteps([]);
-                      setCurrent(0);
-                      setHasRun(false);
-                      setError("");
-                    }}
-                  >
-                    Load auth demo
-                  </button>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      setBackendCode(
-                        isNestBackend
-                          ? nestExample
-                          : isAuthBackend
-                            ? authBackendExample
-                            : backendExample,
-                      );
-                      if (!isNestBackend)
-                        setBackendScenario(
-                          isAuthBackend ? "login-valid" : "create-valid",
-                        );
-                      setSteps([]);
-                      setCurrent(0);
-                      setHasRun(false);
-                      setError("");
-                    }}
-                  >
-                    {isNestBackend
-                      ? "Reset NestJS"
-                      : isAuthBackend
-                        ? "Reset auth"
-                        : "Reset Express"}
-                  </button>
-                </>
-              ) : workspaceMode === "react" ? (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setReactCode(reactExample);
-                    setSteps([]);
-                    setCurrent(0);
-                    setHasRun(false);
-                    setError("");
-                  }}
-                >
-                  Reset React demo
-                </button>
-              ) : (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setSqlCode(sqlExample);
-                    setSteps([]);
-                    setCurrent(0);
-                    setHasRun(false);
-                    setError("");
-                  }}
-                >
-                  Reset SQL demo
-                </button>
-              )}
-            </div>
+            <div className="head-actions" />
           </div>
           {workspaceMode === "html-css" ? (
             <div className="file-tabs">
@@ -1584,8 +1173,8 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
           role="separator"
           aria-label="Resize code editor and preview panels"
           aria-orientation="vertical"
-          aria-valuemin={32}
-          aria-valuemax={68}
+          aria-valuemin={14}
+          aria-valuemax={44}
           aria-valuenow={Math.round(splitRatio)}
           tabIndex={0}
           onPointerDown={(event) => {
@@ -1658,9 +1247,6 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                   ? `STEP ${String(current + 1).padStart(2, "0")}`
                   : "START HERE"}
               </div>
-              {selectedLessonTitle ? (
-                <div className="stack-label">LESSON &nbsp; {selectedLessonTitle}</div>
-              ) : null}
               {step?.callStack.length ? (
                 <div className="stack-label">
                   CALL STACK &nbsp; global → {step.callStack.join(" → ")}
@@ -1677,7 +1263,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                   (hasRun && !error
                     ? "Use the controls to review the explanation, or edit the code and analyze it again."
                     : workspaceMode === "javascript"
-                      ? "Paste a short JavaScript snippet or load an example, then select Analyze code."
+                      ? "Paste or write JavaScript, then select Analyze code."
                       : workspaceMode === "typescript"
                         ? "Paste TypeScript, then select Read TypeScript for a static syntax walkthrough."
                         : workspaceMode === "backend"
@@ -1685,49 +1271,22 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                           : workspaceMode === "react"
                             ? "Choose a UI scenario, then explain the component to follow its types, state, events, and rendered JSX."
                             : workspaceMode === "sql"
-                              ? "Run supported examples against mock rows, or use Explain with AI for a dialect-aware walkthrough."
+                              ? "Paste a supported query to inspect mock rows, or use Explain with AI for a dialect-aware walkthrough."
                               : "Select Explain code to follow each HTML element and CSS rule while watching the preview.")}
               </p>
+              {activeHtmlLessonNote ? (
+                <div className="lesson-step-note lesson-reading-note">
+                  <strong>LESSON NOTES</strong>
+                  <div style={{ maxHeight: 180, overflowY: "auto", whiteSpace: "pre-wrap", marginTop: 8 }}>
+                    {activeHtmlLessonNote}
+                  </div>
+                </div>
+              ) : null}
+              {lessonExplanation ? (
+                <p className="lesson-step-note">{lessonExplanation}</p>
+              ) : null}
             </div>
-            <PlaybackControls
-              isPlaying={isPlaying}
-              currentStep={current}
-              totalSteps={steps.length}
-              speed={playbackSpeed}
-              progress={
-                steps.length > 1
-                  ? (current / (steps.length - 1)) * 100
-                  : steps.length
-                    ? 100
-                    : 0
-              }
-              onTogglePlay={() => {
-                setHasRunFull(false);
-                if (current >= steps.length - 1) setCurrent(0);
-                setIsPlaying((playing) => !playing);
-              }}
-              onStepForward={() => {
-                setIsPlaying(false);
-                setHasRunFull(false);
-                setCurrent((value) => Math.min(steps.length - 1, value + 1));
-              }}
-              onStepBackward={() => {
-                setIsPlaying(false);
-                setHasRunFull(false);
-                setCurrent((value) => Math.max(0, value - 1));
-              }}
-              onReset={() => {
-                setIsPlaying(false);
-                setHasRunFull(false);
-                setCurrent(0);
-              }}
-              onSpeedChange={setPlaybackSpeed}
-              onRunFull={() => {
-                setIsPlaying(false);
-                setCurrent(Math.max(0, steps.length - 1));
-                setHasRunFull(true);
-              }}
-            />
+
           </article>
 
           {workspaceMode === "html-css" ? (
@@ -1750,6 +1309,17 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
                 onWidthChange={setPreviewWidth}
                 onHeightChange={setPreviewHeight}
               />
+              <article className="panel inspect-panel html-output-panel">
+                <div className="panel-head">
+                  <div className="panel-title"><Terminal size={15} /> Console output</div>
+                  <span className="chip">LOG</span>
+                </div>
+                <div className="inspect-content">
+                  {step?.output.length ? step.output.map((line, index) => (
+                    <div className="console-row" key={`${index}-${line}`}>{line || "(empty line)"}</div>
+                  )) : <div className="empty-state">Preview interactions and printed output appear here.</div>}
+                </div>
+              </article>
               {isAiTrace ? (
                 <AIFlowPanel
                   steps={steps}
@@ -1830,39 +1400,57 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
             </div>
           )}
         </div>
+      <div className="visualizer-controls">
+            <PlaybackControls
+              isPlaying={isPlaying}
+              currentStep={current}
+              totalSteps={steps.length}
+              speed={playbackSpeed}
+              progress={
+                steps.length > 1
+                  ? (current / (steps.length - 1)) * 100
+                  : steps.length
+                    ? 100
+                    : 0
+              }
+              onTogglePlay={() => {
+                setHasRunFull(false);
+                if (current >= steps.length - 1) setCurrent(0);
+                setIsPlaying((playing) => !playing);
+              }}
+              onStepForward={() => {
+                setIsPlaying(false);
+                setHasRunFull(false);
+                setCurrent((value) => Math.min(steps.length - 1, value + 1));
+              }}
+              onStepBackward={() => {
+                setIsPlaying(false);
+                setHasRunFull(false);
+                setCurrent((value) => Math.max(0, value - 1));
+              }}
+              onReset={() => {
+                setIsPlaying(false);
+                setHasRunFull(false);
+                setCurrent(0);
+              }}
+              onSpeedChange={setPlaybackSpeed}
+              onRunFull={() => {
+                setIsPlaying(false);
+                setCurrent(Math.max(0, steps.length - 1));
+                setHasRunFull(true);
+              }}
+            />
+      </div>
       </section>
 
-      <section className="mt-8 rounded-xl border border-[#252E3A] bg-[#111720] p-5 sm:p-7" aria-labelledby="course-lessons-title">
-        <div className="mb-5">
-          <p className="text-xs font-bold uppercase tracking-[.14em] text-[#b8f27c]">CodeFlow guided course</p>
-          <h2 id="course-lessons-title" className="mt-2 text-xl font-bold text-white">{courseCatalog[workspaceMode].title}</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#94A3B8]">{courseCatalog[workspaceMode].scope} Choose a lesson to load its example into the editor, then explain and step through it.</p>
-          {workspaceMode === "html-css" ? <a href="/lesson/understanding-the-web" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#b8f27c]/40 bg-[#b8f27c]/10 px-3 py-2 text-xs font-semibold text-[#b8f27c] transition hover:bg-[#b8f27c]/20">Open interactive web foundations lesson <span aria-hidden="true">→</span></a> : null}
-        </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          {courseCatalog[workspaceMode].modules.map((module) => (
-            <details key={module.title} className="group rounded-lg border border-[#30394A] bg-[#0D1017]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white marker:hidden"><span>{module.title}</span><span className="shrink-0 text-xs font-normal text-[#8793A4]">{module.lessons.length} lessons</span></summary>
-              <ol className="grid gap-2 px-3 pb-3">
-                {module.lessons.map((lesson) => {
-                  const isSelected = selectedLessonTitle === lesson.title;
-                  return <li key={lesson.id}><button type="button" onClick={() => loadCourseLesson(lesson)} aria-pressed={isSelected} className={`flex w-full flex-col gap-1 rounded-md px-3 py-3 text-left transition-colors ${isSelected ? "bg-[#b8f27c]/15 text-[#b8f27c]" : "bg-[#171e28] text-[#C8D2E0] hover:bg-[#202a36] hover:text-white"}`}><span className="text-sm font-semibold">{lesson.title}</span><span className="text-xs leading-5 text-[#94A3B8]">{lesson.objective}</span><span className="mt-1 text-xs text-[#b8f27c]">Load lesson into engine →</span></button></li>;
-                })}
-              </ol>
-            </details>
-          ))}
-        </div>
-        {selectedLessonTitle ? <aside className="mt-4 rounded-lg border border-[#30394A] bg-[#0D1017] p-4" aria-live="polite">{courseCatalog[workspaceMode].modules.flatMap((module) => module.lessons).filter((lesson) => lesson.title === selectedLessonTitle).map((lesson) => <div key={lesson.id}><h3 className="font-semibold text-white">Lesson plan: {lesson.title}</h3><ol className="mt-2 grid gap-1 text-sm leading-6 text-[#C8D2E0]">{lesson.walkthrough.map((item, index) => <li key={item}><span className="mr-2 text-[#b8f27c]">{index + 1}.</span>{item}</li>)}</ol><p className="mt-3 text-sm leading-6 text-[#94A3B8]"><strong className="text-white">Try it:</strong> {lesson.practice}</p></div>)}</aside> : null}
-      </section>
 
       <div className="notice">
         {workspaceMode === "javascript" ? (
           <>
             <strong>Manual mode:</strong> The walkthrough supports simple
             variables, assignments, arithmetic, objects, named functions,
-            returns, if/else, and console.log(). Login examples use mock data
-            only. Calls to external libraries, databases, and servers are never
-            run.
+            returns, if/else, and console.log(). Authentication walkthroughs
+            use mock data only. Calls to external services are never run.
           </>
         ) : workspaceMode === "typescript" ? (
           <>
@@ -1907,6 +1495,10 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
           </>
         )}
       </div>
+
+      {workspaceMode === "html-css" ? (
+        <HTMLHeadingsTutorial onLoadCode={loadHtmlTutorialCode} />
+      ) : null}
     </main>
   );
 }

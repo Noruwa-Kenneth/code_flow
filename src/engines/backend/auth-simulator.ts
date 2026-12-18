@@ -1,34 +1,6 @@
 import { parse } from "@babel/parser";
 import type { AuthScenario, AuthSnapshot, BackendSnapshot, TraceStep } from "@/lib/trace";
 
-export const authExample = `import express from "express";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-import { User } from "./user.model";
-
-const router = express.Router();
-
-router.post("/login", async (req, res) => {
-  const user = await User.findOne({ email: req.body.email });
-  if (!user) return res.status(401).json({ error: "Invalid email or password" });
-
-  const passwordMatches = await bcrypt.compare(req.body.password, user.passwordHash);
-  if (!passwordMatches) return res.status(401).json({ error: "Invalid email or password" });
-
-  const token = jwt.sign(
-    { sub: user.id },
-    process.env.JWT_SECRET,
-    { expiresIn: "15m" },
-  );
-  res.cookie("access_token", token, { httpOnly: true, secure: true, sameSite: "strict" });
-  return res.json({ user: { id: user.id, email: user.email } });
-});
-
-router.post("/logout", (_req, res) => {
-  res.clearCookie("access_token");
-  return res.status(204).end();
-});`;
-
 function lineOf(source: string, pattern: RegExp, fallback: number) {
   const index = source.split("\n").findIndex((line) => pattern.test(line));
   return index < 0 ? fallback : index + 1;

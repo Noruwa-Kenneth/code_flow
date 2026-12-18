@@ -1,24 +1,5 @@
 import type { SqlRow, SqlSnapshot, TraceStep } from "@/lib/trace";
 
-export const sqlExample = `-- Tasks belong to users through tasks.user_id = users.id
-SELECT t.id AS task_id, t.title, u.name AS owner
-FROM tasks t
-INNER JOIN users u ON t.user_id = u.id
-WHERE t.completed = false
-ORDER BY t.id;
-
--- Read one table
-SELECT id, title, completed FROM tasks WHERE completed = false;
-
--- Add a task
-INSERT INTO tasks (title, completed) VALUES ('Ship release', false);
-
--- Mark a task complete
-UPDATE tasks SET completed = true WHERE id = 1;
-
--- Remove a task
-DELETE FROM tasks WHERE id = 3;`;
-
 type ParsedCondition = { column: string; operator: string; value: string | number | boolean | null };
 const seedRows: SqlRow[] = [
   { id: 1, user_id: 1, title: "Read the API guide", completed: false },
