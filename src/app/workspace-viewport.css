@@ -19,14 +19,14 @@ body:has(.app-shell) {
 }
 
 .workspace {
-  height: clamp(420px, calc(100dvh - 275px), 650px);
-  min-height: 420px;
-  max-height: 650px;
+  height: clamp(500px, calc(100dvh - 180px), 1000px);
+  min-height: 600px;
+  max-height: 1000px;
   flex: 0 0 auto;
   overflow: hidden;
   align-items: stretch;
   grid-template-columns: minmax(220px, var(--left-pane, 19fr)) 8px minmax(0, var(--center-pane, 58fr)) minmax(230px, 23fr);
-  grid-template-rows: minmax(0, 1fr) 104px;
+  grid-template-rows: minmax(0, 1fr) 220px;
   gap: 10px;
 }
 
