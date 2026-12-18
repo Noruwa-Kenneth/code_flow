@@ -85,10 +85,10 @@ export const htmlLinksLessonCode = `<!DOCTYPE html>
   <!-- 4. Internal website navigation -->
   <h2>4. Internal Website Navigation</h2>
   <nav aria-label="Main navigation">
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="services.html">Services</a>
-    <a href="contact.html">Contact</a>
+    <a href="/index.html">Home</a>
+    <a href="/about.html">About</a>
+    <a href="/services.html">Services</a>
+    <a href="/contact.html">Contact</a>
   </nav>
 
   <!-- 5. Image as a link -->
@@ -136,7 +136,7 @@ export const htmlLinksLessonCode = `<!DOCTYPE html>
   <!-- 10. Download a file -->
   <h2>10. Download a File</h2>
   <p>
-    <a href="files/company-profile.pdf" download>
+    <a href="/files/company-profile.pdf" download>
       Download Company Profile
     </a>
   </p>
@@ -160,8 +160,8 @@ export const htmlResourcesLessonCode = `<!DOCTYPE html>
 <body>
   <h1>HTML File Paths</h1>
   <img src="/images/logo.svg" alt="Apex Web Studio logo" width="160">
-  <p><a href="pages/about.html">About Us</a></p>
-  <p><a href="../index.html">Return Home</a></p>
+  <p><a href="/pages/about.html">About Us</a></p>
+  <p><a href="/index.html">Return Home</a></p>
 </body>
 </html>`;
 
