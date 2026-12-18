@@ -22,8 +22,10 @@ function cleanMarkup(source: string) {
     for (const attribute of Array.from(element.attributes)) {
       const name = attribute.name.toLowerCase();
       const value = attribute.value.trim();
-      if (name.startsWith("on") || ["src", "srcset", "srcdoc", "action", "formaction", "poster", "data"].includes(name)) {
+      if (name.startsWith("on") || ["srcset", "srcdoc", "action", "formaction", "poster", "data"].includes(name)) {
         element.removeAttribute(attribute.name);
+      } else if (name === "src") {
+        if (!/^data:image\/(?:svg\+xml|png|jpeg|gif|webp|avif);/i.test(value)) element.removeAttribute(attribute.name);
       } else if (name === "href" && value && !value.startsWith("#")) {
         element.removeAttribute(attribute.name);
       } else if (name === "style") {
