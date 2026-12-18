@@ -407,6 +407,13 @@ export const htmlImagesLessonCode = `<!DOCTYPE html>
       </div>
       <table><thead><tr><th>Format</th><th>Best use</th><th>Transparency</th><th>Animation</th></tr></thead>
       <tbody><tr><td>JPEG</td><td>Photographs</td><td>No</td><td>No</td></tr><tr><td>PNG</td><td>Logos and graphics</td><td>Yes</td><td>No</td></tr><tr><td>GIF</td><td>Simple animation</td><td>Limited</td><td>Yes</td></tr><tr><td>SVG</td><td>Vector artwork</td><td>Yes</td><td>Possible</td></tr><tr><td>WebP</td><td>General web images</td><td>Yes</td><td>Yes</td></tr><tr><td>AVIF</td><td>Optimized web images</td><td>Yes</td><td>Yes</td></tr></tbody></table>
+      <p>Example image references:</p>
+      <pre><code>&lt;img src="images/travel-photo.jpg" alt="A beach at sunset"&gt;
+&lt;img src="images/company-logo.png" alt="Company logo"&gt;
+&lt;img src="images/animation.gif" alt="An animated loading indicator"&gt;
+&lt;img src="images/logo.svg" alt="Website logo"&gt;
+&lt;img src="images/product.webp" alt="A modern smartphone"&gt;
+&lt;img src="images/landscape.avif" alt="A green mountain landscape"&gt;</code></pre>
     </section>
 
     <section>
