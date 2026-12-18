@@ -143,6 +143,32 @@ function getLinksLessonExplanation(source: string, line: number) {
   return undefined;
 }
 
+function getImageLessonExplanation(source: string, line: number) {
+  const currentLine = source.split("\n")[line - 1] ?? "";
+  if (/<picture\b|<\/picture/i.test(currentLine)) return "The <picture> element groups alternative image sources. The browser evaluates its source candidates and uses the nested img as the fallback.";
+  if (/<source\b/i.test(currentLine)) return "A <source> element offers an alternative image file or media condition to its parent <picture>. It does not display an image by itself.";
+  if (/srcset=/.test(currentLine)) return "srcset lists image candidates. Width descriptors such as 400w must match the actual pixel width of each file.";
+  if (/sizes=/.test(currentLine)) return "sizes tells the browser how much layout width the image is expected to occupy at different viewport sizes.";
+  if (/loading=[\"']lazy[\"']/.test(currentLine)) return "loading=lazy lets the browser defer this image until it is close to the visible area. It is best for off-screen images.";
+  if (/loading=[\"']eager[\"']/.test(currentLine)) return "loading=eager requests that the browser load this image without lazy-loading deferral.";
+  if (/decoding=/.test(currentLine)) return "decoding is a browser hint for when image decoding should happen. async allows decoding away from the main rendering path where possible.";
+  if (/object-fit/.test(currentLine)) return "object-fit controls how the image is fitted inside its box. cover fills and may crop; contain keeps the entire image visible.";
+  if (/aspect-ratio/.test(currentLine)) return "aspect-ratio sets the preferred width-to-height proportion of the image box.";
+  if (/float\s*:/.test(currentLine)) return "float moves the image to one side so surrounding text can flow around it. Flexbox or Grid is usually better for larger layouts.";
+  if (/max-width\s*:\s*100%/.test(currentLine)) return "max-width: 100% prevents the image from overflowing its container on narrower screens.";
+  if (/height\s*:\s*auto/.test(currentLine)) return "height: auto preserves the image's intrinsic proportions as its width changes.";
+  if (/alt=[\"'][\"']/.test(currentLine)) return "An empty alt attribute marks this image as decorative, so assistive technology can skip it.";
+  if (/alt=/.test(currentLine)) return "The alt attribute gives a text alternative for the image. Describe its meaningful content or the action of a linked image.";
+  if (/title=/.test(currentLine)) return "title provides optional extra information, sometimes shown as a tooltip. It does not replace alt text.";
+  if (/width=|height=/.test(currentLine)) return "Explicit image dimensions help the browser reserve the correct space before the image finishes loading, reducing layout shifts.";
+  if (/src=/.test(currentLine)) return "src identifies the image resource. The browser loads the referenced image separately from the HTML document.";
+  if (/<img\b/i.test(currentLine)) return "The img element embeds an image. It is a void element, so it has no closing tag; provide useful alt text and a valid source.";
+  if (/<figcaption\b/i.test(currentLine)) return "figcaption supplies a caption for the content grouped by its parent figure.";
+  if (/<figure\b/i.test(currentLine)) return "figure groups self-contained content, such as an image, with an optional caption.";
+  if (/<a\b/i.test(currentLine) && /href=/.test(currentLine)) return "The anchor makes its contents a link. When it wraps an image, the image becomes clickable.";
+  return undefined;
+}
+
 function getPathOrFaviconLessonExplanation(source: string, line: number, lesson: "resources" | "favicon") {
   const currentLine = source.split("\n")[line - 1] ?? "";
   if (lesson === "favicon") {
@@ -173,7 +199,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const [previewWidth, setPreviewWidth] = useState(1024);
   const [previewHeight, setPreviewHeight] = useState(480);
   const [htmlCode, setHtmlCode] = useState("");
-  const [activeHtmlLesson, setActiveHtmlLesson] = useState<"headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | null>(null);
+  const [activeHtmlLesson, setActiveHtmlLesson] = useState<"headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | "images" | null>(null);
   const [activeHtmlLessonNote, setActiveHtmlLessonNote] = useState("");
   const [cssCode, setCssCode] = useState("");
   const [backendCode, setBackendCode] = useState("");
@@ -202,15 +228,17 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const workspaceRef = useRef<HTMLElement | null>(null);
   const isDraggingSplit = useRef(false);
   const step = steps[current];
-  const lessonExplanation = step && activeHtmlLesson === "links"
-    ? getLinksLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
-    : step && (activeHtmlLesson === "resources" || activeHtmlLesson === "favicon")
-      ? getPathOrFaviconLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line, activeHtmlLesson)
-    : step && activeHtmlLesson === "colors"
-    ? getColorLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
-    : step && (activeHtmlLesson === "quotes" || activeHtmlLesson === "formatting")
-      ? getQuoteLessonExplanation(htmlCode, step.line)
-      : undefined;
+  const lessonExplanation = step && activeHtmlLesson === "images"
+    ? getImageLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+    : step && activeHtmlLesson === "links"
+      ? getLinksLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+      : step && (activeHtmlLesson === "resources" || activeHtmlLesson === "favicon")
+        ? getPathOrFaviconLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line, activeHtmlLesson)
+        : step && activeHtmlLesson === "colors"
+          ? getColorLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+          : step && (activeHtmlLesson === "quotes" || activeHtmlLesson === "formatting")
+            ? getQuoteLessonExplanation(htmlCode, step.line)
+            : undefined;
   const editorValue =
     workspaceMode === "javascript"
       ? code
@@ -632,7 +660,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
     setIsPlaying(false);
     setHasRunFull(false);
   }
-  function loadHtmlTutorialCode(source: string, lesson: "headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon", styles = "", lessonNote = "", exampleLanguage = "html") {
+  function loadHtmlTutorialCode(source: string, lesson: "headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | "images", styles = "", lessonNote = "", exampleLanguage = "html") {
     setWorkspaceMode("html-css");
     setActiveHtmlLesson(lesson);
     setActiveHtmlLessonNote(lessonNote);
