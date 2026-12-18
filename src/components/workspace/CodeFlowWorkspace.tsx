@@ -169,6 +169,37 @@ function getImageLessonExplanation(source: string, line: number) {
   return undefined;
 }
 
+
+function getTableLessonExplanation(source: string, line: number) {
+  const currentLine = source.split("\n")[line - 1] ?? "";
+  if (/<caption\\b/i.test(currentLine)) return "The caption gives the table a short, visible title so readers can understand what this dataset represents.";
+  if (/<colgroup\\b/i.test(currentLine)) return "colgroup collects column specifications. Place it after an optional caption and before the table's row groups.";
+  if (/<col\\b/i.test(currentLine)) return "col defines styling information for one or more columns. Its span attribute controls how many columns the specification covers.";
+  if (/<thead\\b|<tbody\\b|<tfoot\\b/i.test(currentLine)) return "This semantic row group separates the table header, main records, or summary rows, making the table easier to organize and style.";
+  if (/colspan=/.test(currentLine)) return "colspan makes this cell occupy the specified number of columns. Do not add extra cells in the same row for columns already covered.";
+  if (/rowspan=/.test(currentLine)) return "rowspan makes this cell extend vertically across the specified number of rows. Check the remaining cells so the grid stays aligned.";
+  if (/scope=["']colgroup["']|scope=["']rowgroup["']/.test(currentLine)) return "scope identifies a header for a group of columns or rows, helping assistive technology interpret complex table relationships.";
+  if (/scope=["']col["']/.test(currentLine)) return "scope=col identifies this th as a heading for its column.";
+  if (/scope=["']row["']/.test(currentLine)) return "scope=row identifies this th as a heading for its row.";
+  if (/<th\\b/i.test(currentLine)) return "th creates a header cell. Use it for labels that describe a row or column, rather than ordinary data.";
+  if (/<td\\b/i.test(currentLine)) return "td creates a data cell. Its content belongs to the row and column where this cell appears.";
+  if (/<tr\\b/i.test(currentLine)) return "tr creates one horizontal row in the table. Its cells should follow the same column structure as the other rows.";
+  if (/<table\\b/i.test(currentLine)) return "table is the container for related tabular data. Use it for data relationships, not for general page layout.";
+  if (/border-collapse\\s*:/.test(currentLine)) return "border-collapse controls adjacent cell borders: collapse joins them, while separate keeps them independent.";
+  if (/border-spacing\\s*:/.test(currentLine)) return "border-spacing sets the gap between cells and only applies when border-collapse is separate.";
+  if (/padding(?:-[a-z]+)?\\s*:/.test(currentLine)) return "Padding creates space inside each cell, between its content and border. It is different from the gap between cells.";
+  if (/overflow-x\\s*:\\s*auto/.test(currentLine)) return "overflow-x:auto lets the table wrapper scroll horizontally when the table is wider than the available screen.";
+  if (/min-width\\s*:/.test(currentLine)) return "min-width gives the table a minimum readable width. Inside a scrollable wrapper, narrow screens can scroll instead of squeezing every column.";
+  if (/nth-child\\(/.test(currentLine)) return "nth-child selects cells or rows by their position. It is often used to create alternating zebra stripes.";
+  if (/:hover/.test(currentLine)) return "The hover pseudo-class highlights a row while a pointer is over it. Do not rely on hover alone to communicate essential information.";
+  if (/text-align\\s*:/.test(currentLine)) return "text-align controls horizontal alignment of content inside table cells.";
+  if (/vertical-align\\s*:/.test(currentLine)) return "vertical-align controls how content is positioned vertically within a table cell.";
+  if (/border-radius\\s*:/.test(currentLine)) return "border-radius rounds corners. A fully rounded table outline may need additional targeting of the outermost cells.";
+  if (/width\\s*:|height\\s*:/.test(currentLine)) return "This dimension rule controls table or cell sizing. Row height can still expand when content needs more space.";
+  if (/border\\s*:/.test(currentLine)) return "The border shorthand sets the border width, style, and color around the selected table cells.";
+  return undefined;
+}
+
 function getPathOrFaviconLessonExplanation(source: string, line: number, lesson: "resources" | "favicon") {
   const currentLine = source.split("\n")[line - 1] ?? "";
   if (lesson === "favicon") {
@@ -199,7 +230,7 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const [previewWidth, setPreviewWidth] = useState(1024);
   const [previewHeight, setPreviewHeight] = useState(480);
   const [htmlCode, setHtmlCode] = useState("");
-  const [activeHtmlLesson, setActiveHtmlLesson] = useState<"headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | "images" | null>(null);
+  const [activeHtmlLesson, setActiveHtmlLesson] = useState<"headings" | "text" | "quotes" | "formatting" | "colors" | "links" | "resources" | "favicon" | "images" | "tables" | null>(null);
   const [activeHtmlLessonNote, setActiveHtmlLessonNote] = useState("");
   const [cssCode, setCssCode] = useState("");
   const [backendCode, setBackendCode] = useState("");
@@ -230,7 +261,9 @@ export default function CodeFlowWorkspace({ onBack, initialMode }: { onBack: () 
   const step = steps[current];
   const lessonExplanation = step && activeHtmlLesson === "images"
     ? getImageLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
-    : step && activeHtmlLesson === "links"
+    : step && activeHtmlLesson === "tables"
+      ? getTableLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
+      : step && activeHtmlLesson === "links"
       ? getLinksLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line)
       : step && (activeHtmlLesson === "resources" || activeHtmlLesson === "favicon")
         ? getPathOrFaviconLessonExplanation(step.file === "css" ? cssCode : htmlCode, step.line, activeHtmlLesson)
