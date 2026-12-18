@@ -155,13 +155,31 @@ export const htmlResourcesLessonCode = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>File Paths Example</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding HTML File Paths</title>
 </head>
 <body>
-  <h1>HTML File Paths</h1>
-  <img src="/images/logo.svg" alt="Apex Web Studio logo" width="160">
-  <p><a href="/pages/about.html">About Us</a></p>
-  <p><a href="/index.html">Return Home</a></p>
+  <h1>Understanding HTML File Paths</h1>
+
+  <h2>1. Relative path: image in a folder</h2>
+  <img src="images/logo.svg" alt="Apex Web Studio logo" width="160">
+
+  <h2>2. Relative path: another HTML page</h2>
+  <p><a href="pages/about.html">Open the About page</a></p>
+
+  <h2>3. Relative path: a local document</h2>
+  <p><a href="files/company-profile.pdf">View the company profile PDF</a></p>
+
+  <h2>4. Absolute URL: an external website</h2>
+  <p><a href="https://www.example.com/">Visit Example.com</a></p>
+
+  <h2>5. Root-relative path</h2>
+  <img src="/images/company-logo.svg" alt="Nova Creative Studio logo" width="160">
+
+  <h2>6. Move into a nested folder</h2>
+  <p><a href="pages/account/profile.html">Open the nested profile page</a></p>
+
+  <p>Open the nested pages to see how ../ and ../../ locate resources in parent folders.</p>
 </body>
 </html>`;
 
