@@ -43,32 +43,104 @@ export const htmlLinksLessonCode = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My Navigation Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding HTML Links</title>
 </head>
 <body>
-  <p><a href="https://www.example.com">Visit Example</a></p>
-  <h1>Useful Learning Resources</h1>
-  <p>Learn HTML from <a href="https://www.example.com/learn-html">Example HTML Guide</a>.</p>
-  <p>Explore web development at <a href="https://www.example.com/web-docs">Example Web Docs</a>.</p>
-  <h2>Open a link in a new tab</h2>
-  <a href="https://www.example.com/web-docs" target="_blank" rel="noopener noreferrer">Visit Example Web Docs</a>
-  <h2>Link pages within this website</h2>
+  <h1>Understanding HTML Links</h1>
+
+  <!-- 1. Basic hyperlink -->
+  <h2>1. Basic Hyperlink</h2>
+  <p>
+    <a href="https://www.example.com">
+      Visit Example
+    </a>
+  </p>
+
+  <!-- 2. External website links -->
+  <h2>2. External Website Links</h2>
+  <p>
+    Learn HTML from
+    <a href="https://www.example.com/learn-html">
+      Example HTML Guide
+    </a>.
+  </p>
+
+  <p>
+    Explore web development at
+    <a href="https://www.example.com/web-docs">
+      Example Web Docs
+    </a>.
+  </p>
+
+  <!-- 3. Open a link in a new tab -->
+  <h2>3. Open a Link in a New Tab</h2>
+  <a
+    href="https://www.example.com/web-docs"
+    target="_blank"
+    rel="noopener noreferrer">
+    Visit Example Web Docs
+  </a>
+
+  <!-- 4. Internal website navigation -->
+  <h2>4. Internal Website Navigation</h2>
   <nav aria-label="Main navigation">
     <a href="index.html">Home</a>
     <a href="about.html">About</a>
     <a href="services.html">Services</a>
     <a href="contact.html">Contact</a>
   </nav>
-  <h2>Jump to a section on this page</h2>
+
+  <!-- 5. Image as a link -->
+  <h2>5. Image as a Link</h2>
+  <a href="https://www.example.com">
+    <img
+      src="images/company-logo.png"
+      alt="Company Logo"
+      width="180">
+  </a>
+
+  <!-- 6. Link to a section -->
+  <h2>6. Jump to a Section</h2>
   <a href="#services">Go to Services</a>
+
   <h2 id="services">Our Services</h2>
-  <p>We provide web design and development services.</p>
-  <h2>Send an email</h2>
-  <p><a href="mailto:hello@example.com">Send Us an Email</a></p>
-  <h2>Call by phone</h2>
-  <p><a href="tel:+2348012345678">Call Our Office</a></p>
-  <h2>Download a file</h2>
-  <p><a href="files/company-profile.pdf" download>Download Company Profile</a></p>
+  <p>
+    We provide web design and development services.
+  </p>
+
+  <!-- 7. Email link -->
+  <h2>7. Send an Email</h2>
+  <p>
+    <a href="mailto:hello@example.com">
+      Send Us an Email
+    </a>
+  </p>
+
+  <!-- 8. Email link with subject -->
+  <h2>8. Email with a Subject</h2>
+  <p>
+    <a href="mailto:hello@example.com?subject=Website%20Enquiry">
+      Contact Our Team
+    </a>
+  </p>
+
+  <!-- 9. Telephone link -->
+  <h2>9. Telephone Link</h2>
+  <p>
+    <a href="tel:+2348012345678">
+      Call Our Office
+    </a>
+  </p>
+
+  <!-- 10. Download a file -->
+  <h2>10. Download a File</h2>
+  <p>
+    <a href="files/company-profile.pdf" download>
+      Download Company Profile
+    </a>
+  </p>
+
 </body>
 </html>`;
 
