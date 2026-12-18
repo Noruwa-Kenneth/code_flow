@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Apex Web Studio logo</title>
+  <rect width="512" height="512" rx="92" fill="#2563eb"/>
+  <path d="M104 370 256 82l152 288h-78l-74-141-74 141z" fill="#fff"/>
+  <circle cx="256" cy="407" r="42" fill="#b8f27c"/>
+</svg>

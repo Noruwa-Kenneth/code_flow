@@ -43,32 +43,104 @@ export const htmlLinksLessonCode = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My Navigation Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding HTML Links</title>
 </head>
 <body>
-  <p><a href="https://www.example.com">Visit Example</a></p>
-  <h1>Useful Learning Resources</h1>
-  <p>Learn HTML from <a href="https://www.example.com/learn-html">Example HTML Guide</a>.</p>
-  <p>Explore web development at <a href="https://www.example.com/web-docs">Example Web Docs</a>.</p>
-  <h2>Open a link in a new tab</h2>
-  <a href="https://www.example.com/web-docs" target="_blank" rel="noopener noreferrer">Visit Example Web Docs</a>
-  <h2>Link pages within this website</h2>
+  <h1>Understanding HTML Links</h1>
+
+  <!-- 1. Basic hyperlink -->
+  <h2>1. Basic Hyperlink</h2>
+  <p>
+    <a href="https://www.example.com">
+      Visit Example
+    </a>
+  </p>
+
+  <!-- 2. External website links -->
+  <h2>2. External Website Links</h2>
+  <p>
+    Learn HTML from
+    <a href="https://www.example.com/learn-html">
+      Example HTML Guide
+    </a>.
+  </p>
+
+  <p>
+    Explore web development at
+    <a href="https://www.example.com/web-docs">
+      Example Web Docs
+    </a>.
+  </p>
+
+  <!-- 3. Open a link in a new tab -->
+  <h2>3. Open a Link in a New Tab</h2>
+  <a
+    href="https://www.example.com/web-docs"
+    target="_blank"
+    rel="noopener noreferrer">
+    Visit Example Web Docs
+  </a>
+
+  <!-- 4. Internal website navigation -->
+  <h2>4. Internal Website Navigation</h2>
   <nav aria-label="Main navigation">
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="services.html">Services</a>
-    <a href="contact.html">Contact</a>
+    <a href="/index.html">Home</a>
+    <a href="/about.html">About</a>
+    <a href="/services.html">Services</a>
+    <a href="/contact.html">Contact</a>
   </nav>
-  <h2>Jump to a section on this page</h2>
+
+  <!-- 5. Image as a link -->
+  <h2>5. Image as a Link</h2>
+  <a href="https://www.example.com">
+    <img
+      src="/images/company-logo.svg"
+      alt="Nova Creative Studio logo"
+      width="180">
+  </a>
+
+  <!-- 6. Link to a section -->
+  <h2>6. Jump to a Section</h2>
   <a href="#services">Go to Services</a>
+
   <h2 id="services">Our Services</h2>
-  <p>We provide web design and development services.</p>
-  <h2>Send an email</h2>
-  <p><a href="mailto:hello@example.com">Send Us an Email</a></p>
-  <h2>Call by phone</h2>
-  <p><a href="tel:+2348012345678">Call Our Office</a></p>
-  <h2>Download a file</h2>
-  <p><a href="files/company-profile.pdf" download>Download Company Profile</a></p>
+  <p>
+    We provide web design and development services.
+  </p>
+
+  <!-- 7. Email link -->
+  <h2>7. Send an Email</h2>
+  <p>
+    <a href="mailto:hello@example.com">
+      Send Us an Email
+    </a>
+  </p>
+
+  <!-- 8. Email link with subject -->
+  <h2>8. Email with a Subject</h2>
+  <p>
+    <a href="mailto:hello@example.com?subject=Website%20Enquiry">
+      Contact Our Team
+    </a>
+  </p>
+
+  <!-- 9. Telephone link -->
+  <h2>9. Telephone Link</h2>
+  <p>
+    <a href="tel:+2348012345678">
+      Call Our Office
+    </a>
+  </p>
+
+  <!-- 10. Download a file -->
+  <h2>10. Download a File</h2>
+  <p>
+    <a href="/files/company-profile.pdf" download>
+      Download Company Profile
+    </a>
+  </p>
+
 </body>
 </html>`;
 
@@ -83,13 +155,68 @@ export const htmlResourcesLessonCode = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>File Paths Example</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding HTML File Paths</title>
 </head>
 <body>
-  <h1>HTML File Paths</h1>
-  <img src="images/logo.png" alt="Company logo">
-  <p><a href="pages/about.html">About Us</a></p>
-  <p><a href="../index.html">Return Home</a></p>
+  <h1>Understanding HTML File Paths</h1>
+
+  <h2>1. Relative path: image in a folder</h2>
+  <img src="images/logo.svg" alt="Apex Web Studio logo" width="160">
+
+  <h2>2. Relative path: another HTML page</h2>
+  <p><a href="pages/about.html">Open the About page</a></p>
+
+  <h2>3. Relative path: a local document</h2>
+  <p><a href="files/company-profile.pdf">View the company profile PDF</a></p>
+
+  <h2>4. Absolute URL: an external website</h2>
+  <p><a href="https://www.example.com/">Visit Example.com</a></p>
+
+  <h2>5. Root-relative path</h2>
+  <img src="/images/company-logo.svg" alt="Nova Creative Studio logo" width="160">
+
+  <h2>6. Move into a nested folder</h2>
+  <p><a href="pages/account/profile.html">Open the nested profile page</a></p>
+
+  <h2>7. Common file path mistakes</h2>
+  <p>A path must match the real folder name, file name, letter case, and location of the HTML file.</p>
+
+  <h3>Mistake: incorrect folder name</h3>
+  <pre><code>&lt;img src="image/logo.svg" alt="Logo"&gt;</code></pre>
+  <p>Correct path:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: incorrect file name or extension</h3>
+  <pre><code>&lt;img src="images/logo.png" alt="Logo"&gt;</code></pre>
+  <p>The actual file is logo.svg, so use:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: forgetting to move up from a nested page</h3>
+  <p>From pages/about.html, this path points to the wrong location:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+  <p>Move up one folder with ../:</p>
+  <pre><code>&lt;img src="../images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: using the wrong number of parent folders</h3>
+  <p>From pages/account/profile.html, move up two levels:</p>
+  <pre><code>&lt;img src="../../images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h2>8. Complete demo project structure</h2>
+  <p>These are the files used by this lesson. Paths in each HTML file are written relative to that file's location.</p>
+  <pre><code>public/
+├── index.html
+├── images/
+│   ├── logo.svg
+│   └── company-logo.svg
+├── files/
+│   └── company-profile.pdf
+└── pages/
+    ├── about.html
+    └── account/
+        └── profile.html</code></pre>
+
+  <p>Open the About page and the nested Profile page to compare ../ and ../../. Check every path against the project structure before using it.</p>
 </body>
 </html>`;
 
@@ -100,7 +227,7 @@ export const htmlFaviconLessonCode = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <title>CodeFlow Website</title>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
 </head>
 <body>
   <h1>Welcome to CodeFlow</h1>
