@@ -179,7 +179,44 @@ export const htmlResourcesLessonCode = `<!DOCTYPE html>
   <h2>6. Move into a nested folder</h2>
   <p><a href="pages/account/profile.html">Open the nested profile page</a></p>
 
-  <p>Open the nested pages to see how ../ and ../../ locate resources in parent folders.</p>
+  <h2>7. Common file path mistakes</h2>
+  <p>A path must match the real folder name, file name, letter case, and location of the HTML file.</p>
+
+  <h3>Mistake: incorrect folder name</h3>
+  <pre><code>&lt;img src="image/logo.svg" alt="Logo"&gt;</code></pre>
+  <p>Correct path:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: incorrect file name or extension</h3>
+  <pre><code>&lt;img src="images/logo.png" alt="Logo"&gt;</code></pre>
+  <p>The actual file is logo.svg, so use:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: forgetting to move up from a nested page</h3>
+  <p>From pages/about.html, this path points to the wrong location:</p>
+  <pre><code>&lt;img src="images/logo.svg" alt="Logo"&gt;</code></pre>
+  <p>Move up one folder with ../:</p>
+  <pre><code>&lt;img src="../images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h3>Mistake: using the wrong number of parent folders</h3>
+  <p>From pages/account/profile.html, move up two levels:</p>
+  <pre><code>&lt;img src="../../images/logo.svg" alt="Logo"&gt;</code></pre>
+
+  <h2>8. Complete demo project structure</h2>
+  <p>These are the files used by this lesson. Paths in each HTML file are written relative to that file's location.</p>
+  <pre><code>public/
+├── index.html
+├── images/
+│   ├── logo.svg
+│   └── company-logo.svg
+├── files/
+│   └── company-profile.pdf
+└── pages/
+    ├── about.html
+    └── account/
+        └── profile.html</code></pre>
+
+  <p>Open the About page and the nested Profile page to compare ../ and ../../. Check every path against the project structure before using it.</p>
 </body>
 </html>`;
 
