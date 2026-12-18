@@ -1008,12 +1008,6 @@ export default function HTMLHeadingsTutorial({ onLoadCode }: HTMLHeadingsTutoria
         <button type="button" className="html-course-topic" onClick={() => onLoadCode(htmlImagesLessonCode, "images", htmlImagesLessonCss, "Embedding Images in Web Documents — follow image markup, accessibility, formats, responsive sources, and optimization.", "html")}>
           Embedding Images in Web Documents <span>Load full lesson into editor →</span>
         </button>
-      </details>
-      <details className="html-course-module" open>
-        <summary>Module 3: Images and Content Organization</summary>
-        <button type="button" className="html-course-topic" onClick={() => onLoadCode(htmlImagesLessonCode, "images", htmlImagesLessonCss, "Embedding Images in Web Documents — follow image markup, accessibility, formats, responsive sources, and optimization.", "html")}>
-          Embedding Images in Web Documents <span>Load full lesson into editor →</span>
-        </button>
         <button type="button" className="html-course-topic" onClick={() => onLoadCode(htmlTablesLessonCode, "tables", htmlTablesLessonCss, "Presenting Table Data in Structured Grids — build accessible data tables, style cells and columns, and make tables responsive.", "html")}>
           Presenting Table Data in Structured Grids <span>Load full lesson into editor →</span>
         </button>
